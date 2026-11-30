@@ -1,4 +1,12 @@
-import { cp, mkdir, readdir, rename, rm, stat } from "node:fs/promises";
+import {
+  cp,
+  mkdir,
+  readdir,
+  rename,
+  rm,
+  stat,
+  writeFile,
+} from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildPhotos } from "./build-photos.mjs";
@@ -12,6 +20,7 @@ import { syncAndBuildPosts } from "./vault-posts.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ASSEMBLE_ONLY = process.argv.includes("--assemble-only");
 const DIST_DIR = path.join(ROOT, "dist");
+const SITE_URL = "https://pierrelouis.net";
 const TEMP_DIST_DIR = path.join(ROOT, `.dist-tmp-${process.pid}`);
 const PUBLIC_DIRECTORIES = ["api", "assets", "favicon"];
 const NON_PAGE_DIRECTORIES = new Set([
@@ -28,6 +37,7 @@ const PUBLIC_ROOT_FILES = [
   "footer.js",
   "home.css",
   "index.html",
+  "robots.txt",
   "script.js",
 ];
 
@@ -83,6 +93,46 @@ const copyPublicPath = async (relativePath) => {
   );
 };
 
+// Every directory with an index.html in the assembled site is a page; list them
+// all in sitemap.xml, except the non-page folders (API proxies, assets, icons).
+const findPageUrls = async (directory, relativeDirectory = "") => {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const urls = [];
+
+  for (const entry of entries) {
+    if (entry.isFile() && entry.name === "index.html") {
+      urls.push(`${SITE_URL}/${relativeDirectory}`);
+    } else if (
+      entry.isDirectory() &&
+      !entry.name.startsWith(".") &&
+      !(relativeDirectory === "" && PUBLIC_DIRECTORIES.includes(entry.name))
+    ) {
+      urls.push(
+        ...(await findPageUrls(
+          path.join(directory, entry.name),
+          `${relativeDirectory}${entry.name}/`,
+        )),
+      );
+    }
+  }
+
+  return urls;
+};
+
+const writeSitemap = async (directory) => {
+  const urls = (await findPageUrls(directory)).sort();
+  const body = urls.map((url) => `  <url><loc>${url}</loc></url>`).join("\n");
+
+  await writeFile(
+    path.join(directory, "sitemap.xml"),
+    `<?xml version="1.0" encoding="UTF-8"?>\n` +
+      `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+      `${body}\n</urlset>\n`,
+  );
+
+  return urls.length;
+};
+
 const assembleDist = async () => {
   const publicPaths = [
     ...PUBLIC_ROOT_FILES,
@@ -95,6 +145,7 @@ const assembleDist = async () => {
 
   try {
     await Promise.all(publicPaths.map(copyPublicPath));
+    await writeSitemap(TEMP_DIST_DIR);
     await rm(DIST_DIR, { force: true, recursive: true });
     await rename(TEMP_DIST_DIR, DIST_DIR);
   } finally {

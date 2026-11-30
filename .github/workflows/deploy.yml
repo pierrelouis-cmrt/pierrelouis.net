@@ -49,6 +49,8 @@ jobs:
         run: |
           test -s dist/index.html
           test -s dist/.htaccess
+          test -s dist/robots.txt
+          grep -q '<loc>https://pierrelouis.net/</loc>' dist/sitemap.xml
           grep -Eq 'AddType[[:space:]]+video/webm[[:space:]]+\.webm' dist/.htaccess
           touch dist/.nojekyll
 
