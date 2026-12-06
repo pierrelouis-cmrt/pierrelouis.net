@@ -1957,14 +1957,14 @@ const renderCaseStudyPage = (project, peers) => {
     <meta property="og:site_name" content="Pierre-Louis" />
     <meta
       property="og:image"
-      content="https://pierrelouis.net/assets/og-image.png?v=3"
+      content="https://pierrelouis.net/assets/og-image.png?v=4"
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/png" />
     <meta
       property="og:image:alt"
-      content="Pierre-Louis, design engineer"
+      content="Pierre-Louis, design engineer, above four featured project images"
     />
     <meta name="twitter:card" content="summary_large_image" />
     <link
