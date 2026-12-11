@@ -32,3 +32,6 @@ content/.articles-backup-*/
 content/.lists-backup-*/
 content/.lists-sync-*/
 content/posts/.articles-sync-*/
+
+.wrangler/
+.worker-dist/

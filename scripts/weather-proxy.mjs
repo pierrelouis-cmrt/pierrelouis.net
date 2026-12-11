@@ -29,6 +29,35 @@ const writeJson = (response, status, payload) => {
   response.end(JSON.stringify(payload));
 };
 
+export const fetchWeather = async (fetchImpl = globalThis.fetch) => {
+  const url = new URL(API_URL);
+  url.search = new URLSearchParams({
+    latitude: "45.7640",
+    longitude: "4.8357",
+    current: "temperature_2m,weather_code",
+  }).toString();
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+  try {
+    const upstream = await fetchImpl(url, {
+      headers: {
+        Accept: "application/json",
+        "User-Agent": "pierrelouis.net-weather/1.0",
+      },
+      signal: controller.signal,
+    });
+
+    if (!upstream.ok) {
+      throw new Error(`Open-Meteo returned ${upstream.status}`);
+    }
+    return normalizeWeather(await upstream.json());
+  } finally {
+    clearTimeout(timeout);
+  }
+};
+
 export const createWeatherProxy = ({ fetchImpl = globalThis.fetch } = {}) => {
   return async (request, response) => {
     if (request.method !== "GET") {
@@ -37,34 +66,10 @@ export const createWeatherProxy = ({ fetchImpl = globalThis.fetch } = {}) => {
       return;
     }
 
-    const url = new URL(API_URL);
-    url.search = new URLSearchParams({
-      latitude: "45.7640",
-      longitude: "4.8357",
-      current: "temperature_2m,weather_code",
-    }).toString();
-
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-
     try {
-      const upstream = await fetchImpl(url, {
-        headers: {
-          Accept: "application/json",
-          "User-Agent": "pierrelouis.net-local-weather/1.0",
-        },
-        signal: controller.signal,
-      });
-
-      if (!upstream.ok) {
-        throw new Error(`Open-Meteo returned ${upstream.status}`);
-      }
-
-      writeJson(response, 200, normalizeWeather(await upstream.json()));
+      writeJson(response, 200, await fetchWeather(fetchImpl));
     } catch {
       writeJson(response, 502, { error: "temporarily_unavailable" });
-    } finally {
-      clearTimeout(timeout);
     }
   };
 };

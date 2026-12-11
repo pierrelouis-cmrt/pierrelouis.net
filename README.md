@@ -1,6 +1,6 @@
 # pierrelouis.net
 
-Personal site: static HTML, CSS, and vanilla JavaScript, with a small Node.js build and two PHP endpoints.
+Personal site: static HTML, CSS, and vanilla JavaScript, with a small Node.js build and a Cloudflare Worker.
 
 [Live site](https://pierrelouis.net)
 
@@ -11,7 +11,7 @@ Personal site: static HTML, CSS, and vanilla JavaScript, with a small Node.js bu
 - **Pages:** one HTML document per route (`about/index.html`, …), shared `base.css` / `script.js` / `footer.js`, page-level CSS and JS
 - **Build:** Node.js ES modules, Eleventy + markdown-it (posts), KaTeX, Highlight.js
 - **Images:** ImageMagick → WebP
-- **Server:** PHP proxies for Last.fm and weather (Hostinger)
+- **Server:** Workers Static Assets and a JavaScript weather proxy
 
 ## Development
 
@@ -26,6 +26,7 @@ npm run dev      # build, serve on :8000 (PORT to override), watch, live reload
 | --- | --- |
 | `npm run build` | Full build into `dist/` |
 | `npm run build:deploy` | Assemble `dist/` only, skipping source builds |
+| `npm run build:worker` | Assemble committed files into `.worker-dist/` for Wrangler |
 | `npm run build:posts` | Compile posts from `content/posts/` |
 | `npm run build:lists` | Sync Obsidian lists and build the Lists page |
 | `npm run preview` | Serve `dist/` on port 4173 |
@@ -46,12 +47,11 @@ npm run dev      # build, serve on :8000 (PORT to override), watch, live reload
 
 Image builds are cached by source signature. Unchanged images are skipped and stale outputs are pruned. Generated HTML and assets are committed.
 
-## API endpoints
+## Cloudflare deployment
 
-`dist/` is deployed to Hostinger `public_html`, where `/api/*.php` runs as PHP (cURL required). The dev server emulates both endpoints in Node.
+A push to `main` runs the tests and assembles the committed pages without accessing Obsidian. Wrangler publishes `.worker-dist/` and `worker.mjs` to `pierrelouis-net`. GitHub Actions uses the `CLOUDFLARE_ACCOUNT_ID` variable and `CLOUDFLARE_API_TOKEN` secret. The separate `dist` branch supports the previous host during migration.
 
-- **`/api/lastfm.php`** keeps the API key server-side. Production config lives in `private/lastfm.php`, outside `public_html`. Locally, set `LASTFM_API_KEY` (and optionally `LASTFM_USER`) in the env, `.env`, or `.env.local`. 15 s cache, 6 h stale fallback.
-- **`/api/weather.php`** proxies Open-Meteo so visitor IPs aren't exposed. 15 min cache, 3 h stale fallback. Needs a writable PHP temp dir. Display logic stays in `footer.js`.
+`/api/weather` and the existing footer URL `/api/weather.php` serve Lyon weather from Open-Meteo. The Worker caches validated data for 15 minutes and can serve stale data for up to three hours during outages. The local server shares the upstream request and validation code. Last.fm is paused. The Worker build excludes PHP and Apache configuration.
 
 ## Editing content
 

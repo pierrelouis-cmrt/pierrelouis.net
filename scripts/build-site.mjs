@@ -18,8 +18,9 @@ import { syncAndBuildLists } from "./vault-lists.mjs";
 import { syncAndBuildPosts } from "./vault-posts.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const WORKER = process.argv.includes("--worker");
 const ASSEMBLE_ONLY = process.argv.includes("--assemble-only");
-const DIST_DIR = path.join(ROOT, "dist");
+const DIST_DIR = path.join(ROOT, WORKER ? ".worker-dist" : "dist");
 const SITE_URL = "https://pierrelouis.net";
 const TEMP_DIST_DIR = path.join(ROOT, `.dist-tmp-${process.pid}`);
 const PUBLIC_DIRECTORIES = ["api", "assets", "favicon"];
@@ -87,7 +88,10 @@ const copyPublicPath = async (relativePath) => {
     path.join(ROOT, relativePath),
     path.join(TEMP_DIST_DIR, relativePath),
     {
-      filter: (source) => !isBuildCache(source) && !isAuthoringSource(source),
+      filter: (source) =>
+        !isBuildCache(source) && !isAuthoringSource(source) &&
+        !(WORKER && (/\.php$/i.test(source) || path.basename(source) === ".htaccess")) &&
+        source !== path.join(ROOT, "now", "now.js"),
       recursive: true,
     },
   );
@@ -138,7 +142,7 @@ const assembleDist = async () => {
     ...PUBLIC_ROOT_FILES,
     ...PUBLIC_DIRECTORIES,
     ...(await getPageDirectories()),
-  ];
+  ].filter((entry) => !WORKER || !["api", ".htaccess"].includes(entry));
 
   await rm(TEMP_DIST_DIR, { force: true, recursive: true });
   await mkdir(TEMP_DIST_DIR, { recursive: true });
@@ -203,5 +207,13 @@ if (!ASSEMBLE_ONLY) {
 const copiedPaths = await assembleDist();
 const hashedAssets = await hashStaticAssets(DIST_DIR);
 
-console.log(`Built dist/: ${copiedPaths} public path(s) copied.`);
+if (WORKER) {
+  const rules = ["/*", "  X-Robots-Tag: notranslate", "  X-Content-Type-Options: nosniff"];
+  for (const asset of hashedAssets.values()) {
+    rules.push(`/${asset}`, "  Cache-Control: public, max-age=31536000, immutable");
+  }
+  await writeFile(path.join(DIST_DIR, "_headers"), rules.join("\n") + "\n");
+}
+
+console.log(`Built ${path.basename(DIST_DIR)}/: ${copiedPaths} public path(s) copied.`);
 console.log(`Hashed production assets: ${hashedAssets.size} CSS/JS file(s).`);
