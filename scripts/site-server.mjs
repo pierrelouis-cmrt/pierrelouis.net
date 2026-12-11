@@ -1,3 +1,4 @@
+import { parseRange } from "./byte-range.mjs";
 import { createReadStream } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -193,28 +194,15 @@ export const startSiteServer = async ({
         "Content-Type": contentType,
         "Content-Length": fileStat.size,
       };
-      let start = 0;
-      let end = fileStat.size - 1;
-      let status = 200;
-      const range = request.headers.range;
-
-      if (range) {
-        const match = /^bytes=(\d*)-(\d*)$/.exec(range);
-        if (match && (match[1] || match[2])) {
-          start = match[1] ? Number(match[1]) : Math.max(0, fileStat.size - Number(match[2]));
-          end = match[1] && match[2] ? Math.min(Number(match[2]), end) : end;
-          if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start > end || start >= fileStat.size) {
-            response.writeHead(416, { "Content-Range": `bytes */${fileStat.size}` });
-            response.end();
-            return;
-          }
-          status = 206;
-          headers["Content-Range"] = `bytes ${start}-${end}/${fileStat.size}`;
-          headers["Content-Length"] = end - start + 1;
-        }
+      const range = parseRange(request.headers.range, fileStat.size);
+      if (range?.status === 416) {
+        response.writeHead(416, range.headers);
+        response.end();
+        return;
       }
-
-      response.writeHead(status, headers);
+      const start = range?.start ?? 0;
+      const end = range?.end ?? fileStat.size - 1;
+      response.writeHead(range?.status ?? 200, { ...headers, ...range?.headers });
       if (request.method === "HEAD" || fileStat.size === 0) {
         response.end();
         return;

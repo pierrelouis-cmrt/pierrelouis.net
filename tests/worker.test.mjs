@@ -42,3 +42,30 @@ test("weather stays available without cache, rejects writes and hides paused end
   const missing = await worker.fetch(new Request("https://pierrelouis.net/api/lastfm.php"));
   assert.equal(missing.status, 404);
 });
+
+test("media supports seeking across chunks and handles stale or invalid ranges", async () => {
+  const env = {
+    ASSETS: {
+      async fetch() {
+        const stream = new ReadableStream({
+          start(controller) {
+            for (const part of ["012", "345", "6789"]) controller.enqueue(new TextEncoder().encode(part));
+            controller.close();
+          },
+        });
+        return new Response(stream, { headers: { "Content-Length": "10", ETag: '"current"' } });
+      },
+    },
+  };
+  const get = (range, headers) => worker.fetch(new Request("https://pierrelouis.net/a.mp4", {
+    headers: { Range: range, ...headers },
+  }), env);
+  for (const [range, expected] of [["bytes=1-4", "1234"], ["bytes=-2", "89"], ["bytes=0-0", "0"]]) {
+    const response = await get(range);
+    assert.equal(response.status, 206);
+    assert.equal(response.headers.get("Accept-Ranges"), "bytes");
+    assert.equal(await response.text(), expected);
+  }
+  assert.equal((await get("bytes=10-")).status, 416);
+  assert.equal((await get("bytes=2-5", { "If-Range": '"older"' })).status, 200);
+});

@@ -212,6 +212,12 @@ if (WORKER) {
   for (const asset of hashedAssets.values()) {
     rules.push(`/${asset}`, "  Cache-Control: public, max-age=31536000, immutable");
   }
+  // The ASSETS binding can omit Content-Length until after the Worker runs.
+  for (const file of await readdir(DIST_DIR, { recursive: true })) {
+    if (!/\.(mp3|mp4|webm|m4a|ogg|wav)$/i.test(file)) continue;
+    const { size } = await stat(path.join(DIST_DIR, file));
+    rules.push(`/${file.split(path.sep).join("/")}`, `  X-Media-Size: ${size}`);
+  }
   await writeFile(path.join(DIST_DIR, "_headers"), rules.join("\n") + "\n");
 }
 
