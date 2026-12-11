@@ -342,23 +342,22 @@
                 >.
               </p>
               <p>
-                Two small, same-origin PHP endpoints power the live features:
+                I host the site on
                 <a
                   class="external-link"
-                  href="https://www.last.fm/"
+                  href="https://developers.cloudflare.com/workers/static-assets/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  >Last.fm</a
-                >
-                activity on the Now page and footer conditions from
+                  >Cloudflare Workers</a
+                >. The Worker also fetches the weather in Lyon from
                 <a
                   class="external-link"
                   href="https://open-meteo.com/"
                   target="_blank"
                   rel="noopener noreferrer"
                   >Open-Meteo</a
-                >. The browser talks only to this site, not directly to either
-                service.
+                > and caches the current conditions for 15 minutes. The footer
+                shows the weather in Lyon wherever you are.
               </p>
             </section>
 
@@ -368,27 +367,26 @@
             >
               <h2 id="sustainability-title">Sustainability</h2>
               <p>
-                Performance and footprint matter. This site is cleaner than 95%
-                of tested web pages. Each visit produces about
+                Website Carbon estimates that each visit to the homepage produces
                 <a
                   class="external-link"
-                  href="https://www.websitecarbon.com/website/pierrelouis-net/."
+                  href="https://www.websitecarbon.com/website/pierrelouis-net/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  >0.03g of CO₂</a
-                >. It also runs on
+                  >0.03 g of CO₂</a
+                >. The
                 <a
                   class="external-link"
                   href="https://www.thegreenwebfoundation.org/green-web-check/?url=pierrelouis.net"
                   target="_blank"
                   rel="noopener noreferrer"
-                  >verified green hosting</a
-                >.
+                  >Green Web Foundation</a
+                > lists Cloudflare as this site’s green hosting provider.
               </p>
               <div class="colophon-badges" aria-label="Sustainability badges">
                 <a
                   class="colophon-carbon-badge"
-                  href="https://www.websitecarbon.com/website/pierrelouis-net/."
+                  href="https://www.websitecarbon.com/website/pierrelouis-net/"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Website Carbon report: 0.03g of CO₂ per visit, cleaner than 95% of tested pages"
@@ -416,6 +414,7 @@
                     alt="This website runs on green hosting - verified by thegreenwebfoundation.org"
                     width="200"
                     height="95"
+                    referrerpolicy="no-referrer"
                     loading="lazy"
                     decoding="async"
                   />

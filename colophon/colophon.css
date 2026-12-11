@@ -45,8 +45,9 @@
 .colophon-badges__hosting,
 .colophon-badges__hosting img {
   display: block;
-  width: 100px;
-  height: 47.5px;
+  width: 200px;
+  max-width: 100%;
+  height: auto;
 }
 
 .colophon-carbon-badge {
