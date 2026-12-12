@@ -32,7 +32,10 @@ async function cached(request, ctx, cache, { name, fresh, keep, load, background
   if (age < fresh) return json(entry.data);
 
   const refresh = async () => {
-    const data = await load();
+    const data = await load().catch((error) => {
+      console.error(`${name} refresh failed: ${error.message}`);
+      throw error;
+    });
     const response = Response.json({ data, savedAt: Date.now() }, {
       headers: { "Cache-Control": `public, max-age=${keep / 1000}` },
     });
@@ -57,7 +60,7 @@ export const weather = (request, ctx, cache, load = fetchWeather) =>
     name: "weather", fresh: 15 * MINUTE, keep: 3 * HOUR, load,
   });
 
-export const listening = (request, ctx, cache, load = fetchListening) =>
+export const listening = (request, ctx, cache, load) =>
   cached(request, ctx, cache, {
     name: "listening", fresh: HOUR, keep: 72 * HOUR, load, background: true,
   });
@@ -106,7 +109,10 @@ export default {
     if (pathname === "/api/weather.php" || pathname === "/api/weather") {
       return weather(request, ctx, caches.default);
     }
-    if (pathname === "/api/listening") return listening(request, ctx, caches.default);
+    if (pathname === "/api/listening") {
+      return listening(request, ctx, caches.default, () =>
+        fetchListening({ token: env.LISTENBRAINZ_TOKEN }));
+    }
     if (pathname.startsWith("/api/")) return json({ error: "not_found" }, 404);
     if (/\.(mp3|mp4|webm|m4a|ogg|wav)$/i.test(pathname)) return media(request, env.ASSETS);
     return env.ASSETS.fetch(request);

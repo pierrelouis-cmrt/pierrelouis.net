@@ -28,11 +28,25 @@ test("breaks ties with the latest play and rejects an empty week", () => {
   assert.throws(() => findTopTrack(week()));
 });
 
-test("requests seven days and rejects the browser check page", async () => {
+test("requests seven days with the token", async () => {
   const since = Date.now() / 1000 - 7 * 86400;
-  await fetchListening(async (url) => {
-    assert.ok(Math.abs(new URL(url).searchParams.get("min_ts") - since) < 5);
-    return Response.json(week(listen("Song", "A")));
+  await fetchListening({
+    token: "secret\n",
+    fetchImpl: async (url, { headers }) => {
+      assert.ok(Math.abs(new URL(url).searchParams.get("min_ts") - since) < 5);
+      assert.equal(headers.Authorization, "Token secret");
+      return Response.json(week(listen("Song", "A")));
+    },
   });
-  await assert.rejects(fetchListening(async () => new Response("<!DOCTYPE html>")));
+});
+
+test("retries the browser check page once, without logging the token", async (t) => {
+  const warn = t.mock.method(console, "warn", () => {});
+  const page = () => new Response("<!DOCTYPE html>", { headers: { "Content-Type": "text/html" } });
+  const run = (...responses) => fetchListening({
+    token: "secret", retryDelay: 0, fetchImpl: async () => responses.shift(),
+  });
+  assert.equal((await run(page(), Response.json(week(listen("Song", "A"))))).track.plays, 1);
+  await assert.rejects(run(page(), page()), /200 \(text\/html\)/);
+  assert.ok(warn.mock.calls.every((call) => !call.arguments[0].includes("secret")));
 });

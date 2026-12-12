@@ -57,7 +57,7 @@ Feature branches use `npm run build:worker` and `npx wrangler preview`. Cloudfla
 
 `/api/weather` and the existing footer URL `/api/weather.php` serve Lyon weather from Open-Meteo. The Worker caches validated data for 15 minutes and can serve stale data for up to three hours during outages. The local server shares the upstream request and validation code. The Worker build excludes PHP and Apache configuration.
 
-`/api/listening` gives the Now page its most played track of the last 7 days, counted from the public ListenBrainz listens (imported from Last.fm). The Worker refreshes it hourly in the background and keeps the last good result for three days. It needs no API key.
+`/api/listening` gives the Now page its most played track of the last 7 days, counted from the public ListenBrainz listens (imported from Last.fm). The Worker refreshes it hourly in the background and keeps the last good result for three days. The `LISTENBRAINZ_TOKEN` secret, set in the Cloudflare dashboard, authenticates its requests. Failures appear in the Worker logs.
 
 ## Editing content
 

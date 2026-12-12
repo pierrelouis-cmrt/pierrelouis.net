@@ -1,6 +1,6 @@
 const API_URL = "https://api.listenbrainz.org/1/user/pierrelouis/listens";
 const WEEK_SECONDS = 7 * 24 * 60 * 60;
-const REQUEST_TIMEOUT_MS = 15_000;
+const REQUEST_TIMEOUT_MS = 12_000;
 const MBID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 // Listens are imported from Last.fm, so their names match Last.fm track pages.
@@ -39,16 +39,34 @@ export const findTopTrack = (data) => {
   return { track: { ...top, url: trackUrl(top.artist, top.name) } };
 };
 
-export const fetchListening = async (fetchImpl = globalThis.fetch) => {
+const requestListens = async (fetchImpl, token) => {
   const since = Math.floor(Date.now() / 1000) - WEEK_SECONDS;
   const upstream = await fetchImpl(`${API_URL}?count=1000&min_ts=${since}`, {
     headers: {
       Accept: "application/json",
       "User-Agent": "pierrelouis.net-listening/1.0 (https://pierrelouis.net)",
+      ...(token && { Authorization: `Token ${token.trim()}` }),
     },
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
-  if (!upstream.ok) throw new Error(`ListenBrainz returned ${upstream.status}`);
-  // Its bot check answers 200 with HTML, which fails here and keeps the cache.
-  return findTopTrack(await upstream.json());
+  // The ListenBrainz bot check answers 200 with an HTML page.
+  const type = upstream.headers.get("Content-Type") ?? "no content type";
+  if (!upstream.ok || !type.includes("json")) {
+    throw new Error(`ListenBrainz returned ${upstream.status} (${type})`);
+  }
+  return upstream.json();
+};
+
+export const fetchListening = async ({
+  fetchImpl = globalThis.fetch,
+  token,
+  retryDelay = 1_000,
+} = {}) => {
+  try {
+    return findTopTrack(await requestListens(fetchImpl, token));
+  } catch (error) {
+    console.warn(`Listening: ${error.message}; retrying, token ${token ? "set" : "missing"}`);
+    await new Promise((resolve) => setTimeout(resolve, retryDelay));
+    return findTopTrack(await requestListens(fetchImpl, token));
+  }
 };

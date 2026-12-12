@@ -4,6 +4,7 @@
   "compatibility_date": "2026-11-01",
   "workers_dev": false,
   "preview_urls": true,
+  "observability": { "enabled": true },
   "assets": {
     "directory": "./.worker-dist",
     "binding": "ASSETS",

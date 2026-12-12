@@ -14,7 +14,7 @@
 
   try {
     const response = await fetch("/api/listening", {
-      signal: AbortSignal.timeout(20_000),
+      signal: AbortSignal.timeout(27_000),
     });
     if (!response.ok) throw new Error(`Listening API returned ${response.status}`);
     const { track } = await response.json();
