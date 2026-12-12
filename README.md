@@ -49,9 +49,11 @@ Image builds are cached by source signature. Unchanged images are skipped and st
 
 ## Cloudflare deployment
 
-Cloudflare Workers Builds tracks `main` directly. Production and previews both run `npm run build:worker` without accessing Obsidian. The command runs the tests, assembles the site and checks for a nonempty homepage and headers file. It rejects the root API directory, PHP files, Apache configuration and assets over 25 MiB.
+Push source changes to `main`. GitHub Actions checks out the deployable files without the original images in `content/`. It runs `npm run build:worker` with mandatory Chrome and FFmpeg tests. The build assembles the committed pages without accessing Obsidian, then validates the public files.
 
-On `main`, Cloudflare runs `npx wrangler deploy` and serves only `.worker-dist/` as static content. Other branches use `npx wrangler preview`. Cloudflare Access restricts preview URLs to the owner.
+After all checks pass, the workflow replaces `dist` with a single commit containing `.worker-dist/`, the Worker, its runtime imports and Wrangler configuration. Do not edit `dist` directly. Cloudflare watches `dist` and runs `npx wrangler deploy` without rebuilding. Only `.worker-dist/` is served as static content.
+
+Feature branches use `npm run build:worker` and `npx wrangler preview`. Cloudflare Access restricts the preview URLs to the owner.
 
 `/api/weather` and the existing footer URL `/api/weather.php` serve Lyon weather from Open-Meteo. The Worker caches validated data for 15 minutes and can serve stale data for up to three hours during outages. The local server shares the upstream request and validation code. Last.fm is paused. The Worker build excludes PHP and Apache configuration.
 

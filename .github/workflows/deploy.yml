@@ -1,0 +1,85 @@
+name: Build and publish Worker
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: worker-dist
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            about
+            api
+            assets
+            colophon
+            favicon
+            imprint
+            links
+            lists
+            now
+            photos
+            posts
+            projects
+            scripts
+            someday
+            tests
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+      - name: Ensure media test dependencies
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          if ! command -v google-chrome >/dev/null; then
+            npx playwright install chrome
+          fi
+
+      - name: Test, assemble and validate
+        run: npm run build:worker
+        env:
+          REQUIRE_MEDIA_TESTS: '1'
+
+      - name: Package only the Worker and public assets
+        run: |
+          mkdir -p "$RUNNER_TEMP/dist/scripts"
+          cp worker.mjs wrangler.jsonc "$RUNNER_TEMP/dist/"
+          cp scripts/byte-range.mjs scripts/weather-proxy.mjs "$RUNNER_TEMP/dist/scripts/"
+          mv .worker-dist "$RUNNER_TEMP/dist/"
+          cd "$RUNNER_TEMP/dist"
+          node -e "import('./worker.mjs')"
+
+      - name: Publish a single snapshot to dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/dist"
+          git init -q -b dist
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git config credential.helper '!gh auth git-credential'
+          previous=$(git ls-remote origin refs/heads/dist | cut -f1)
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          git add --force .worker-dist scripts worker.mjs wrangler.jsonc
+          git commit -q -m "Deploy $GITHUB_SHA"
+          git push --force-with-lease="refs/heads/dist:$previous" origin HEAD:refs/heads/dist

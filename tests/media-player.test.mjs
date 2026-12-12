@@ -97,7 +97,8 @@ before(async () => {
   try {
     ({ chromium } = await import("playwright"));
     execFileSync("ffmpeg", ["-version"], { stdio: "ignore" });
-  } catch {
+  } catch (error) {
+    if (process.env.REQUIRE_MEDIA_TESTS === "1") throw error;
     skipReason = "playwright or ffmpeg is unavailable";
     return;
   }
@@ -116,7 +117,8 @@ before(async () => {
       args: ["--autoplay-policy=no-user-gesture-required"],
       channel: "chrome",
     });
-  } catch {
+  } catch (error) {
+    if (process.env.REQUIRE_MEDIA_TESTS === "1") throw error;
     skipReason = "system Chrome is unavailable to Playwright";
     return;
   }
