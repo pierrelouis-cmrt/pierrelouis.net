@@ -1,0 +1,13 @@
+{
+  "name": "pierrelouis-net",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./.worker-dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/api/*", "/posts/components/media/*", "/assets/projects/featured/capecl/listing/3.webm"]
+  }
+}
