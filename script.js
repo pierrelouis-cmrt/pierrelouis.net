@@ -465,3 +465,86 @@ if (copyEmailLink) {
     }
   });
 }
+
+// Both lightboxes use centered, contained images.
+function createLightboxMotion(target, backdrop, controls) {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let animations = [];
+  let closing = false;
+
+  function reset() {
+    for (const animation of animations) animation.cancel();
+    animations = [];
+  }
+
+  function thumbnailTransform(source) {
+    if (!source?.naturalWidth) return;
+    const from = source.getBoundingClientRect();
+    const to = target.getBoundingClientRect();
+    if (!from.width || !from.height || !to.width || !to.height ||
+        from.bottom <= 0 || from.top >= innerHeight ||
+        from.right <= 0 || from.left >= innerWidth) return;
+
+    const x = from.left + from.width / 2 - (to.left + to.width / 2);
+    const y = from.top + from.height / 2 - (to.top + to.height / 2);
+    const scale = Math.min(from.width / to.width, from.height / to.height);
+    return `translate(${x}px, ${y}px) scale(${scale})`;
+  }
+
+  function animate(element, frames, duration, options = {}) {
+    const animation = element.animate(frames, {
+      duration, easing: "ease-out", fill: "both", ...options,
+    });
+    animations.push(animation);
+    return animation;
+  }
+
+  function open(source) {
+    if (reduced.matches || !target.animate) return;
+    const transform = thumbnailTransform(source);
+    if (!transform) return;
+
+    animate(source, { opacity: [0, 0] }, 1);
+    animate(target, { transform: [transform, "none"] }, 320, {
+      easing: "cubic-bezier(.2, .8, .2, 1)",
+    });
+    animate(backdrop, { opacity: [0, 1] }, 220);
+    for (const control of controls) {
+      animate(control, { opacity: [0, 1] }, 160, { delay: 80 });
+    }
+  }
+
+  function close(source, finish) {
+    if (closing) return;
+    if (reduced.matches || !target.animate) {
+      reset();
+      finish();
+      return;
+    }
+
+    closing = true;
+    // Capture the current frame before removing the opening transform so
+    // an early Escape reverses from exactly where the image is onscreen.
+    const current = getComputedStyle(target).transform;
+    const layers = [backdrop, ...controls];
+    const opacity = layers.map((layer) => getComputedStyle(layer).opacity);
+    reset();
+    const transform = thumbnailTransform(source);
+    if (transform) animate(source, { opacity: [0, 0] }, 1);
+    const duration = transform ? 210 : 150;
+    const motion = animate(target, transform
+      ? { transform: [current, transform] }
+      : { transform: [current, current], opacity: [1, 0] },
+      duration, { easing: "cubic-bezier(.32, 0, .2, 1)" });
+    layers.forEach((layer, index) => {
+      animate(layer, { opacity: [opacity[index], 0] }, index ? 100 : duration);
+    });
+    motion.finished.then(() => {
+      reset();
+      closing = false;
+      finish();
+    });
+  }
+
+  return { open, close, reset, get closing() { return closing; } };
+}

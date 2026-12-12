@@ -10,6 +10,7 @@
   const emptyState = root.querySelector("[data-photo-empty]");
   const albums = [...document.querySelectorAll(".photo-album")];
   const lightbox = document.querySelector("[data-photo-lightbox]");
+  const lightboxFrame = lightbox?.querySelector(".photo-lightbox__frame");
   let lightboxImage = lightbox?.querySelector("[data-photo-lightbox-image]");
   const lightboxCounter = lightbox?.querySelector("[data-photo-lightbox-counter]");
   const lightboxNav = lightbox?.querySelector("[data-photo-lightbox-nav]");
@@ -20,6 +21,11 @@
   ];
   let lastFocusedElement = null;
   let lightboxItems = [];
+  const motion = createLightboxMotion(
+    lightboxFrame,
+    lightboxCloseButtons[0],
+    [lightboxNav, lightboxCloseButtons.at(-1)],
+  );
   let lightboxIndex = -1;
   let lightboxRequest = 0;
   const fullImages = new Map();
@@ -355,16 +361,18 @@
       return;
     }
 
+    motion.reset();
     lightboxIndex = (index + lightboxItems.length) % lightboxItems.length;
 
     const trigger = lightboxItems[lightboxIndex];
+    const thumbnail = trigger.querySelector(".photo-card__image");
+    lightboxFrame.style.setProperty("--media-ratio", thumbnail.style.getPropertyValue("--media-ratio"));
     const request = ++lightboxRequest;
     const full = loadFullImage(trigger, "high");
     if (full.ready) {
       displayLightboxImage(full.image);
     } else {
       // A fresh element cannot retain the previous photo while loading.
-      const thumbnail = trigger.querySelector(".photo-card__image");
       const preview = new Image();
       preview.className = lightboxImage.className;
       preview.dataset.photoLightboxImage = "";
@@ -402,7 +410,7 @@
   };
 
   const cycleLightbox = (direction) => {
-    if (!lightbox || lightbox.hidden || lightboxItems.length <= 1) {
+    if (!lightbox || lightbox.hidden || motion.closing || lightboxItems.length <= 1) {
       return;
     }
 
@@ -414,6 +422,10 @@
       return;
     }
 
+    motion.close(lightboxItems[lightboxIndex]?.querySelector("img"), finishClose);
+  };
+
+  const finishClose = () => {
     lightbox.hidden = true;
     ++lightboxRequest;
     fullImages.clear();
@@ -428,7 +440,7 @@
       lightboxCounter.textContent = "";
     }
 
-    lastFocusedElement?.focus();
+    lastFocusedElement?.focus({ preventScroll: true });
     lastFocusedElement = null;
     lightboxItems = [];
     lightboxIndex = -1;
@@ -437,7 +449,7 @@
   document.addEventListener("click", (event) => {
     const trigger = event.target.closest("[data-photo-zoom]");
 
-    if (!trigger || !lightbox || !lightboxImage) {
+    if (!trigger || !lightbox?.hidden || !lightboxImage) {
       return;
     }
 
@@ -461,7 +473,8 @@
 
     lightbox.hidden = false;
     document.body.classList.add("has-photo-lightbox-open");
-    lightboxCloseButtons.at(-1)?.focus();
+    lightboxCloseButtons.at(-1)?.focus({ preventScroll: true });
+    motion.open(trigger.querySelector("img"));
   });
 
   for (const button of lightboxCloseButtons) {

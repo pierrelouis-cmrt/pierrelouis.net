@@ -644,6 +644,11 @@
   const lightboxItems = [
     ...document.querySelectorAll("[data-post-lightbox-item]"),
   ];
+  const motion = createLightboxMotion(
+    lightboxImage,
+    lightboxCloseButtons[0],
+    [lightboxNav, lightboxCloseButtons.at(-1)],
+  );
   let lightboxIndex = -1;
   let lastFocusedElement = null;
 
@@ -683,6 +688,7 @@
       return;
     }
 
+    motion.reset();
     lightboxIndex = (index + lightboxItems.length) % lightboxItems.length;
 
     const sourceImage = lightboxItems[lightboxIndex].querySelector("img");
@@ -703,7 +709,7 @@
   };
 
   const cycleLightbox = (direction) => {
-    if (!lightbox || lightbox.hidden || lightboxItems.length <= 1) {
+    if (!lightbox || lightbox.hidden || motion.closing || lightboxItems.length <= 1) {
       return;
     }
 
@@ -715,6 +721,10 @@
       return;
     }
 
+    motion.close(lightboxItems[lightboxIndex]?.querySelector("img"), finishClose);
+  };
+
+  const finishClose = () => {
     lightbox.hidden = true;
     document.body.classList.remove("has-post-lightbox-open");
 
@@ -727,7 +737,7 @@
       lightboxCounter.textContent = "";
     }
 
-    lastFocusedElement?.focus();
+    lastFocusedElement?.focus({ preventScroll: true });
     lastFocusedElement = null;
     lightboxIndex = -1;
   };
@@ -735,7 +745,7 @@
   document.addEventListener("click", (event) => {
     const trigger = event.target.closest("[data-post-lightbox-item]");
 
-    if (!trigger || !lightbox || !lightboxImage) {
+    if (!trigger || !lightbox?.hidden || !lightboxImage) {
       return;
     }
 
@@ -748,7 +758,8 @@
 
     lightbox.hidden = false;
     document.body.classList.add("has-post-lightbox-open");
-    lightboxCloseButtons.at(-1)?.focus();
+    lightboxCloseButtons.at(-1)?.focus({ preventScroll: true });
+    motion.open(trigger.querySelector("img"));
   });
 
   for (const button of lightboxCloseButtons) {

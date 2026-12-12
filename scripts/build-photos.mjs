@@ -1044,7 +1044,9 @@ ${albums}
         <div class="photo-lightbox__dialog" role="dialog" aria-modal="true" aria-label="${escapeHtml(PHOTOS_PAGE.lightboxLabel)}">
           <button class="photo-lightbox__backdrop" type="button" data-photo-lightbox-close aria-label="${escapeHtml(PHOTOS_PAGE.closeLightboxLabel)}"></button>
           <figure class="photo-lightbox__figure">
-            <img class="photo-lightbox__image" data-photo-lightbox-image alt="" />
+            <div class="photo-lightbox__frame">
+              <img class="photo-lightbox__image" data-photo-lightbox-image alt="" />
+            </div>
             <figcaption class="photo-lightbox__nav" data-photo-lightbox-nav aria-label="${escapeHtml(PHOTOS_PAGE.lightboxNavigationLabel)}">
               <button class="photo-lightbox__nav-button" type="button" data-photo-lightbox-prev aria-label="${escapeHtml(PHOTOS_PAGE.previousPhotoLabel)}"><span aria-hidden="true">←</span></button>
               <span class="photo-lightbox__counter" data-photo-lightbox-counter aria-live="polite"></span>
