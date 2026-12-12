@@ -1,5 +1,4 @@
-/* Inline Lissajous figures. Monochrome, built from the site's colour tokens,
-   so Night Shift warms them through the tokens rather than a media filter. */
+/* Inline Lissajous figures share the site's monochrome palette. */
 
 :is(pl-lissajous-closure, pl-lissajous-gap, pl-lissajous-intervals) {
   --lj-ink: var(--color-ink);
@@ -35,7 +34,6 @@
   width: 100%;
   height: auto;
   overflow: visible;
-  filter: none;
 }
 
 .lj-plot__bounds {
@@ -315,7 +313,11 @@
   border-block: var(--space-md) solid var(--lj-surface);
 }
 
+/* Keep the piano's physical key colors in both themes. */
 .lj-key {
+  --color-bg: light-dark(#fff, #d6d7d9);
+  --lj-ink: #1c1c1c;
+  --lj-muted: light-dark(#757575, #525456);
   position: absolute;
   top: 0;
   left: calc(var(--key-index) * 100% / var(--white-keys));

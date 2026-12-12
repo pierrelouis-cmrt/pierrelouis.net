@@ -30,15 +30,15 @@
   height: var(--article-demo-height);
   border: 0;
   border-radius: var(--post-media-radius, 8px);
-  background: #f7f8fb;
+  background: light-dark(#faf9f9, var(--color-media-bg));
 }
 
 .post-body > pl-lissajous-lab > .article-demo__frame {
-  background: #f4f4f4;
+  background: var(--color-media-bg);
 }
 
 .post-body > pl-pixel-grid > .article-demo__frame {
-  background: #0f0f0f;
+  background: #131417;
 }
 
 .post-body > pl-carousel-demo > .article-demo__frame {

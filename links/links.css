@@ -64,13 +64,13 @@
 }
 
 .links-gallery__item:focus-visible img {
-  filter: var(--visual-warmth) brightness(0.92);
+  filter: brightness(0.92);
   transform: scale(1.035);
 }
 
 @media (any-hover: hover) and (any-pointer: fine) {
   .links-gallery__item:hover img {
-    filter: var(--visual-warmth) brightness(0.92);
+    filter: brightness(0.92);
     transform: scale(1.035);
   }
 }
@@ -96,8 +96,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: rgb(0 0 0 / 5%);
-  color: #000;
+  background: light-dark(rgb(0 0 0 / 5%), var(--color-panel-bg));
+  color: var(--color-strong);
   text-align: center;
 }
 
@@ -131,6 +131,10 @@
 .contact-email,
 .social-links a {
   --social-color: var(--color-ink);
+  --social-hover: light-dark(
+    var(--social-color),
+    color-mix(in srgb, var(--social-color) 60%, white)
+  );
 
   margin: 0;
   font-size: 32px;
@@ -153,7 +157,7 @@
 }
 
 .social-links a:focus-visible {
-  color: var(--social-color);
+  color: var(--social-hover);
   opacity: 1;
 }
 
@@ -164,7 +168,7 @@
   }
 
   .social-links a:hover {
-    color: var(--social-color);
+    color: var(--social-hover);
     opacity: 1;
   }
 }

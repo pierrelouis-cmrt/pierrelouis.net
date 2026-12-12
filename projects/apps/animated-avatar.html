@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="light notranslate" translate="no">
+<html lang="en" class="notranslate" translate="no">
   <head>
     <meta charset="utf-8" />
     <meta name="google" content="notranslate" />
@@ -7,7 +7,7 @@
     <title>Avatar Emotion Playground</title>
     <style>
       :root {
-        color-scheme: light;
+        color-scheme: light dark;
         --font-primary:
           -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
           Arial, sans-serif;
@@ -21,6 +21,18 @@
         --font-size-small: 12px;
         --font-size-regular: 14px;
         --radius-regular: 8px;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --text-primary: #e9e9e8;
+          --text-secondary: #afb1b4;
+          --bg-primary: #1d1f21;
+          --bg-secondary: #292b2e;
+          --border: #414347;
+          --border-darker: #62656a;
+          --active-color: #e9e9e8;
+        }
       }
 
       *,

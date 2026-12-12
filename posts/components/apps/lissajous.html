@@ -23,12 +23,13 @@
       }
 
       :root {
-        color-scheme: light;
-        --ink: #1c1c1c;
+        color-scheme: light dark;
+        --ink-rgb: 28, 28, 28;
+        --ink: rgb(var(--ink-rgb));
         --muted: #757575;
         --bg-color: #f4f4f4;
         --stage-tile: #ffffff;
-        --rule: rgba(28, 28, 28, 0.1);
+        --rule: rgba(var(--ink-rgb), 0.1);
         --text-color: var(--ink);
         --text-muted: var(--muted);
         --hud-color: var(--muted);
@@ -44,25 +45,35 @@
         --tp-base-border-radius: 4px;
         --tp-font-family: var(--font);
         --tp-blade-border-radius: 3px;
-        --tp-button-background-color: rgba(28, 28, 28, 0.06);
-        --tp-button-background-color-active: rgba(28, 28, 28, 0.16);
-        --tp-button-background-color-focus: rgba(28, 28, 28, 0.1);
-        --tp-button-background-color-hover: rgba(28, 28, 28, 0.1);
+        --tp-button-background-color: rgba(var(--ink-rgb), 0.06);
+        --tp-button-background-color-active: rgba(var(--ink-rgb), 0.16);
+        --tp-button-background-color-focus: rgba(var(--ink-rgb), 0.1);
+        --tp-button-background-color-hover: rgba(var(--ink-rgb), 0.1);
         --tp-button-foreground-color: var(--ink);
-        --tp-container-background-color: rgba(28, 28, 28, 0.04);
-        --tp-container-background-color-active: rgba(28, 28, 28, 0.12);
-        --tp-container-background-color-focus: rgba(28, 28, 28, 0.08);
-        --tp-container-background-color-hover: rgba(28, 28, 28, 0.07);
+        --tp-container-background-color: rgba(var(--ink-rgb), 0.04);
+        --tp-container-background-color-active: rgba(var(--ink-rgb), 0.12);
+        --tp-container-background-color-focus: rgba(var(--ink-rgb), 0.08);
+        --tp-container-background-color-hover: rgba(var(--ink-rgb), 0.07);
         --tp-container-foreground-color: var(--ink);
-        --tp-groove-foreground-color: rgba(28, 28, 28, 0.08);
-        --tp-input-background-color: rgba(28, 28, 28, 0.04);
-        --tp-input-background-color-active: rgba(28, 28, 28, 0.12);
-        --tp-input-background-color-focus: rgba(28, 28, 28, 0.08);
-        --tp-input-background-color-hover: rgba(28, 28, 28, 0.07);
+        --tp-groove-foreground-color: rgba(var(--ink-rgb), 0.08);
+        --tp-input-background-color: rgba(var(--ink-rgb), 0.04);
+        --tp-input-background-color-active: rgba(var(--ink-rgb), 0.12);
+        --tp-input-background-color-focus: rgba(var(--ink-rgb), 0.08);
+        --tp-input-background-color-hover: rgba(var(--ink-rgb), 0.07);
         --tp-input-foreground-color: var(--ink);
         --tp-label-foreground-color: var(--muted);
-        --tp-monitor-background-color: rgba(28, 28, 28, 0.04);
+        --tp-monitor-background-color: rgba(var(--ink-rgb), 0.04);
         --tp-monitor-foreground-color: var(--muted);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ink-rgb: 233, 233, 232;
+          --muted: #afb1b4;
+          --bg-color: #212325;
+          --stage-tile: #141516;
+          --tp-base-background-color: rgba(41, 43, 46, 0.96);
+        }
       }
 
       * {
@@ -85,7 +96,7 @@
         display: none;
       }
 
-      /* Stages: a plain white tile, inset so it never meets the frame edge. */
+      /* Stages: a solid tile, inset so it never meets the frame edge. */
       .canvas-wrapper {
         position: relative;
         z-index: 1;
@@ -122,7 +133,7 @@
       }
 
       /* 2D / 3D: the article's text chips. Muted words; the selected one
-         sits on a white tile. */
+         sits on a contrasting tile. */
       .mode-nav {
         position: fixed;
         top: 12px;
@@ -280,7 +291,7 @@
       }
 
       .tp-dfwv::-webkit-scrollbar-thumb {
-        background: rgba(28, 28, 28, 0.18);
+        background: rgba(var(--ink-rgb), 0.18);
         border-radius: 3px;
       }
 
