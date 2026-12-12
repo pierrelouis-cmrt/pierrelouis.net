@@ -26,7 +26,7 @@ npm run dev      # build, serve on :8000 (PORT to override), watch, live reload
 | --- | --- |
 | `npm run build` | Full build into `dist/` |
 | `npm run build:deploy` | Assemble `dist/` only, skipping source builds |
-| `npm run build:worker` | Assemble committed files into `.worker-dist/` for Wrangler |
+| `npm run build:worker` | Run tests, assemble committed files and verify `.worker-dist/` for Wrangler |
 | `npm run build:posts` | Compile posts from `content/posts/` |
 | `npm run build:lists` | Sync Obsidian lists and build the Lists page |
 | `npm run preview` | Serve `dist/` on port 4173 |
@@ -49,9 +49,9 @@ Image builds are cached by source signature. Unchanged images are skipped and st
 
 ## Cloudflare deployment
 
-Cloudflare Workers Builds tracks `main` directly. It runs the tests and `npm run build:worker` on committed pages without accessing Obsidian, then deploys with `npx wrangler deploy`. Only `.worker-dist/` is served as static content.
+Cloudflare Workers Builds tracks `main` directly. Production and previews both run `npm run build:worker` without accessing Obsidian. The command runs the tests, assembles the site and checks for a nonempty homepage and headers file. It rejects the root API directory, PHP files, Apache configuration and assets over 25 MiB.
 
-Other branches use Cloudflare preview builds (`npm test && npm run build:worker`, then `npx wrangler preview`). Cloudflare Access restricts the preview URLs to the owner.
+On `main`, Cloudflare runs `npx wrangler deploy` and serves only `.worker-dist/` as static content. Other branches use `npx wrangler preview`. Cloudflare Access restricts preview URLs to the owner.
 
 `/api/weather` and the existing footer URL `/api/weather.php` serve Lyon weather from Open-Meteo. The Worker caches validated data for 15 minutes and can serve stale data for up to three hours during outages. The local server shares the upstream request and validation code. Last.fm is paused. The Worker build excludes PHP and Apache configuration.
 
