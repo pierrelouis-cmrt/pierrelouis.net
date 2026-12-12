@@ -113,6 +113,10 @@
   transition: opacity 180ms ease;
 }
 
+.listening[data-listening-state="ready"] .listening__artwork {
+  animation: listening-record-spin 14s linear infinite;
+}
+
 .listening[data-listening-state="loading"] .listening__artwork {
   background: linear-gradient(
     90deg,
@@ -141,6 +145,16 @@
   box-shadow: inset 0 0 0 1px rgb(28 28 28 / 14%);
   pointer-events: none;
   content: "";
+}
+
+@keyframes listening-record-spin {
+  from {
+    transform: rotate(-9deg);
+  }
+
+  to {
+    transform: rotate(351deg);
+  }
 }
 
 .listening__artwork img {
@@ -300,6 +314,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .listening[data-listening-state="ready"] .listening__artwork,
   .listening[data-listening-state="loading"] .listening__artwork,
   .listening[data-listening-state="loading"] :is(.listening__song, .listening__artist) {
     animation: none;
