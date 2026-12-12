@@ -34,6 +34,7 @@ const NON_PAGE_DIRECTORIES = new Set([
 ]);
 const PUBLIC_ROOT_FILES = [
   ".htaccess",
+  "404.html",
   "base.css",
   "footer.js",
   "home.css",

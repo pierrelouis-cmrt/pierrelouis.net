@@ -15,14 +15,6 @@
 }
 
 @font-face {
-  font-family: "Lora";
-  src: url("./assets/fonts/Lora-VariableItalic.woff2") format("woff2");
-  font-weight: 400 700;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
   font-family: "Libre Baskerville";
   src: url("./assets/fonts/LibreBaskerville-Italic-Variable.ttf")
     format("truetype");
@@ -59,7 +51,6 @@
   /* Typography */
   --font-family-sans:
     "Sora", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-family-display-italic: "Lora", Georgia, "Times New Roman", serif;
   --font-weight-regular: 400;
   --font-weight-italic: 500;
   --font-size-micro: 12px;

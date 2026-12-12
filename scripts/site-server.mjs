@@ -113,6 +113,12 @@ export const startSiteServer = async ({
   const lastfmProxy = createLastfmProxy({ root: ROOT });
   const weatherProxy = createWeatherProxy();
 
+  const sendNotFound = async (response) => {
+    const page = await readFile(path.join(siteRoot, "404.html")).catch(() => null);
+    response.writeHead(404, { "Content-Type": page ? "text/html; charset=utf-8" : "text/plain" });
+    response.end(page ?? "Not found");
+  };
+
   const server = createServer(async (request, response) => {
     const requestUrl = new URL(request.url, "http://localhost");
 
@@ -168,9 +174,7 @@ export const startSiteServer = async ({
       const fileStat = await stat(filePath);
 
       if (!fileStat.isFile()) {
-        response.writeHead(404);
-        response.end("Not found");
-        return;
+        return sendNotFound(response);
       }
 
       const extension = path.extname(filePath).toLowerCase();
@@ -212,8 +216,7 @@ export const startSiteServer = async ({
       response.on("close", () => stream.destroy());
       stream.pipe(response);
     } catch {
-      response.writeHead(404);
-      response.end("Not found");
+      return sendNotFound(response);
     }
   });
 
