@@ -55,7 +55,9 @@ After all checks pass, the workflow replaces `dist` with a single commit contain
 
 Feature branches use `npm run build:worker` and `npx wrangler preview`. Cloudflare Access restricts the preview URLs to the owner.
 
-`/api/weather` and the existing footer URL `/api/weather.php` serve Lyon weather from Open-Meteo. The Worker caches validated data for 15 minutes and can serve stale data for up to three hours during outages. The local server shares the upstream request and validation code. Last.fm is paused. The Worker build excludes PHP and Apache configuration.
+`/api/weather` and the existing footer URL `/api/weather.php` serve Lyon weather from Open-Meteo. The Worker caches validated data for 15 minutes and can serve stale data for up to three hours during outages. The local server shares the upstream request and validation code. The Worker build excludes PHP and Apache configuration.
+
+`/api/listening` gives the Now page its most played track of the last 7 days, counted from the public ListenBrainz listens (imported from Last.fm). The Worker refreshes it hourly in the background and keeps the last good result for three days. It needs no API key.
 
 ## Editing content
 

@@ -63,7 +63,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/dist/scripts"
           cp worker.mjs wrangler.jsonc "$RUNNER_TEMP/dist/"
-          cp scripts/byte-range.mjs scripts/weather-proxy.mjs "$RUNNER_TEMP/dist/scripts/"
+          cp scripts/byte-range.mjs scripts/listening-proxy.mjs scripts/weather-proxy.mjs "$RUNNER_TEMP/dist/scripts/"
           mv .worker-dist "$RUNNER_TEMP/dist/"
           cd "$RUNNER_TEMP/dist"
           node -e "import('./worker.mjs')"

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker, { weather } from "../worker.mjs";
+import worker, { listening, weather } from "../worker.mjs";
 
 const data = { current: { temperature_2m: 11, weather_code: 3 }, stale: false };
 const req = new Request("https://pierrelouis.net/api/weather.php?latitude=0");
@@ -41,6 +41,31 @@ test("weather stays available without cache, rejects writes and hides paused end
   assert.equal(post.headers.get("Allow"), "GET");
   const missing = await worker.fetch(new Request("https://pierrelouis.net/api/lastfm.php"));
   assert.equal(missing.status, 404);
+});
+
+test("listening answers from cache and refreshes in the background", async () => {
+  let entry;
+  const cache = {
+    match: async () => entry && Response.json(entry),
+    put: async (key, response) => { entry = await response.json(); },
+  };
+  const tasks = [];
+  const ctx = { waitUntil: (task) => tasks.push(task) };
+  const settle = async () => { while (tasks.length) await tasks.shift(); };
+  const get = async (load) => {
+    const response = await listening(new Request("https://pierrelouis.net/api/listening"), ctx, cache, load);
+    const body = await response.json();
+    await settle();
+    return { status: response.status, body };
+  };
+  assert.equal((await get(outage)).status, 502);
+  assert.deepEqual((await get(async () => ({ track: 1 }))).body, { track: 1 });
+  entry.savedAt -= 2 * 3600_000;
+  assert.deepEqual((await get(outage)).body, { track: 1, stale: true });
+  assert.deepEqual((await get(async () => ({ track: 2 }))).body, { track: 1, stale: true });
+  assert.deepEqual((await get(outage)).body, { track: 2 });
+  entry.savedAt -= 73 * 3600_000;
+  assert.equal((await get(outage)).status, 502);
 });
 
 test("media supports seeking across chunks and handles stale or invalid ranges", async () => {

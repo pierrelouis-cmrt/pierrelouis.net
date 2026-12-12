@@ -5,7 +5,7 @@ import { createServer } from "node:http";
 import { networkInterfaces } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createLastfmProxy } from "./lastfm-proxy.mjs";
+import { fetchListening } from "./listening-proxy.mjs";
 import { renderPostHeaderLab } from "./post-header-lab.mjs";
 import { createWeatherProxy } from "./weather-proxy.mjs";
 
@@ -110,7 +110,7 @@ export const startSiteServer = async ({
 } = {}) => {
   const clients = new Set();
   const siteRoot = path.resolve(root);
-  const lastfmProxy = createLastfmProxy({ root: ROOT });
+  let listening;
   const weatherProxy = createWeatherProxy();
 
   const sendNotFound = async (response) => {
@@ -122,8 +122,13 @@ export const startSiteServer = async ({
   const server = createServer(async (request, response) => {
     const requestUrl = new URL(request.url, "http://localhost");
 
-    if (requestUrl.pathname === "/api/lastfm.php") {
-      await lastfmProxy(request, response);
+    if (requestUrl.pathname === "/api/listening") {
+      // Fetch once per server run. A failure is retried on the next request.
+      const data = await (listening ??= fetchListening()).catch(() => {
+        listening = undefined;
+      });
+      response.writeHead(data ? 200 : 502, { "Content-Type": "application/json; charset=utf-8" });
+      response.end(JSON.stringify(data ?? { error: "temporarily_unavailable" }));
       return;
     }
 

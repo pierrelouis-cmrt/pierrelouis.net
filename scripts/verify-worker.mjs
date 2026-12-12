@@ -25,7 +25,3 @@ const sitemap = await readFile(path.join(root, "sitemap.xml"), "utf8");
 if (!sitemap.includes("<loc>https://pierrelouis.net/</loc>")) {
   throw new Error("Missing homepage in sitemap");
 }
-const now = await readFile(path.join(root, "now/index.html"), "utf8");
-if (now.includes("data-listening-widget")) {
-  throw new Error("The paused listening widget is still present");
-}

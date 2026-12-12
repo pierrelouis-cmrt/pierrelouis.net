@@ -67,58 +67,20 @@
 
 .listening {
   display: flex;
+  max-width: 100%;
   flex-direction: column;
   align-items: flex-start;
 }
 
 .listening__title {
-  display: flex;
-  align-items: center;
-  gap: 7px;
   margin: 0;
   font: inherit;
   line-height: 20px;
 }
 
-.listening__status {
-  flex: 0 0 auto;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-subtle);
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 8%);
-  transition:
-    background-color 180ms ease,
-    opacity 180ms ease;
-}
-
-.listening[data-listening-state="playing"] .listening__status {
-  background: #6abe26;
-  animation: listening-status-pulse 2s ease-in-out infinite;
-}
-
-.listening[data-listening-state="loading"] .listening__status {
-  opacity: 0.45;
-}
-
-.listening[data-listening-state="unavailable"] .listening__status,
-.listening[data-listening-state="stale"] .listening__status {
-  background: #d08b32;
-}
-
-@keyframes listening-status-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 1px rgb(0 0 0 / 8%);
-  }
-
-  50% {
-    box-shadow: 0 0 0 4px rgb(106 190 38 / 14%);
-  }
-}
-
 .listening__track {
   display: flex;
+  max-width: 100%;
   align-items: center;
   gap: 7px;
   margin-top: var(--space-lg);
@@ -151,10 +113,6 @@
   transition: opacity 180ms ease;
 }
 
-.listening[data-listening-state="playing"] .listening__artwork {
-  animation: listening-record-spin 14s linear infinite;
-}
-
 .listening[data-listening-state="loading"] .listening__artwork {
   background: linear-gradient(
     90deg,
@@ -183,16 +141,6 @@
   box-shadow: inset 0 0 0 1px rgb(28 28 28 / 14%);
   pointer-events: none;
   content: "";
-}
-
-@keyframes listening-record-spin {
-  from {
-    transform: rotate(-9deg);
-  }
-
-  to {
-    transform: rotate(351deg);
-  }
 }
 
 .listening__artwork img {
@@ -352,8 +300,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .listening[data-listening-state="playing"] .listening__artwork,
-  .listening[data-listening-state="playing"] .listening__status,
   .listening[data-listening-state="loading"] .listening__artwork,
   .listening[data-listening-state="loading"] :is(.listening__song, .listening__artist) {
     animation: none;

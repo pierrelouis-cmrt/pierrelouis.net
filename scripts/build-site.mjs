@@ -91,8 +91,7 @@ const copyPublicPath = async (relativePath) => {
     {
       filter: (source) =>
         !isBuildCache(source) && !isAuthoringSource(source) &&
-        !(WORKER && (/\.php$/i.test(source) || path.basename(source) === ".htaccess")) &&
-        source !== path.join(ROOT, "now", "now.js"),
+        !(WORKER && (/\.php$/i.test(source) || path.basename(source) === ".htaccess")),
       recursive: true,
     },
   );

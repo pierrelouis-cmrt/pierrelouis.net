@@ -1,8 +1,9 @@
 import { parseRange } from "./scripts/byte-range.mjs";
+import { fetchListening } from "./scripts/listening-proxy.mjs";
 import { fetchWeather } from "./scripts/weather-proxy.mjs";
 
-const FRESH_MS = 15 * 60 * 1000;
-const STALE_MS = 3 * 60 * 60 * 1000;
+const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
 
 const json = (body, status = 200, headers = {}) =>
   Response.json(body, {
@@ -17,29 +18,49 @@ const json = (body, status = 200, headers = {}) =>
     },
   });
 
-export async function weather(request, ctx, cache, load = fetchWeather) {
+// Serve cached data while fresh. Once expired, either wait for new data or, with
+// `background`, answer with the old data and refresh it for the next visitor.
+async function cached(request, ctx, cache, { name, fresh, keep, load, background }) {
   if (request.method !== "GET") {
     return json({ error: "method_not_allowed" }, 405, { Allow: "GET" });
   }
-  // One key per host. Never forward query parameters to Open-Meteo.
-  const key = new Request(new URL("/api/weather-cache-v1", request.url));
-  const cached = await cache.match(key).catch(() => undefined);
-  const entry = await cached?.json().catch(() => undefined);
+  // One key per host. Never forward query parameters upstream.
+  const key = new Request(new URL(`/api/${name}-cache-v1`, request.url));
+  const hit = await cache.match(key).catch(() => undefined);
+  const entry = await hit?.json().catch(() => undefined);
   const age = entry ? Date.now() - entry.savedAt : Infinity;
-  if (age < FRESH_MS) return json(entry.data);
+  if (age < fresh) return json(entry.data);
 
-  try {
+  const refresh = async () => {
     const data = await load();
     const response = Response.json({ data, savedAt: Date.now() }, {
-      headers: { "Cache-Control": `public, max-age=${STALE_MS / 1000}` },
+      headers: { "Cache-Control": `public, max-age=${keep / 1000}` },
     });
     ctx.waitUntil(cache.put(key, response).catch(() => {}));
-    return json(data);
+    return data;
+  };
+
+  const stale = age < keep && { ...entry.data, stale: true };
+  if (stale && background) {
+    ctx.waitUntil(refresh().catch(() => {}));
+    return json(stale);
+  }
+  try {
+    return json(await refresh());
   } catch {
-    if (age < STALE_MS) return json({ ...entry.data, stale: true });
-    return json({ error: "temporarily_unavailable" }, 502);
+    return stale ? json(stale) : json({ error: "temporarily_unavailable" }, 502);
   }
 }
+
+export const weather = (request, ctx, cache, load = fetchWeather) =>
+  cached(request, ctx, cache, {
+    name: "weather", fresh: 15 * MINUTE, keep: 3 * HOUR, load,
+  });
+
+export const listening = (request, ctx, cache, load = fetchListening) =>
+  cached(request, ctx, cache, {
+    name: "listening", fresh: HOUR, keep: 72 * HOUR, load, background: true,
+  });
 
 // Stream only the requested bytes. Workers Static Assets can return the full file
 // for a Range request. Do not buffer a whole video for every concurrent seek.
@@ -85,6 +106,7 @@ export default {
     if (pathname === "/api/weather.php" || pathname === "/api/weather") {
       return weather(request, ctx, caches.default);
     }
+    if (pathname === "/api/listening") return listening(request, ctx, caches.default);
     if (pathname.startsWith("/api/")) return json({ error: "not_found" }, 404);
     if (/\.(mp3|mp4|webm|m4a|ogg|wav)$/i.test(pathname)) return media(request, env.ASSETS);
     return env.ASSETS.fetch(request);

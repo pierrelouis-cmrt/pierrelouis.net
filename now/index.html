@@ -52,6 +52,7 @@
     <link rel="stylesheet" href="./now.css" />
     <script src="../script.js" defer></script>
     <script src="../footer.js" defer></script>
+    <script src="./now.js" defer></script>
   </head>
   <body>
     <div class="site-shell now-page">
@@ -303,6 +304,38 @@
               </span>
             </a>
 
+            <section
+              class="listening"
+              aria-labelledby="listening-title"
+              aria-busy="true"
+              data-listening-widget
+              data-listening-state="loading"
+            >
+              <h2 class="listening__title" id="listening-title">
+                Most played this week:
+              </h2>
+              <a
+                class="listening__track"
+                href="https://www.last.fm/user/pierrelouis-c"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-listening-link
+              >
+                <span
+                  class="listening__artwork"
+                  aria-hidden="true"
+                  data-listening-artwork
+                >
+                  <span class="listening__spindle"></span>
+                </span>
+                <span class="listening__details">
+                  <span class="listening__song" data-listening-song>
+                    <span class="sr-only">Loading my most played track</span>
+                  </span>
+                  <span class="listening__artist" data-listening-artist></span>
+                </span>
+              </a>
+            </section>
           </div>
         </section>
       </main>
