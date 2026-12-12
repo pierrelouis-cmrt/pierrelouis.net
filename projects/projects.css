@@ -90,6 +90,8 @@
 
 .featured-projects__list {
   display: grid;
+  /* Keep each carousel's overflow inside its own scroll track. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-7xl);
   margin: 0;
   padding: 0;
@@ -123,7 +125,7 @@
 }
 
 .featured-project__media--dark {
-  background: var(--color-ink);
+  background: #1c1c1c;
 }
 
 .featured-project__picture {
@@ -342,7 +344,7 @@
   align-items: start;
   min-height: 116px;
   padding-top: var(--space-md);
-  border-top: 1px solid var(--color-subtle);
+  border-top: 1px solid var(--color-divider);
 }
 
 .playground__title,
@@ -353,7 +355,7 @@
 
 .playground__title {
   grid-column: 1 / span 2;
-  color: #000000;
+  color: var(--color-strong);
   font-size: var(--font-size-base);
   line-height: 1.375;
   text-wrap: balance;
@@ -669,7 +671,7 @@
 .playground-sheet__title {
   grid-column: 1;
   width: 100%;
-  color: #000000;
+  color: var(--color-strong);
   font-size: calc(var(--font-size-base) + 2px);
   font-style: italic;
   font-weight: var(--font-weight-italic);
@@ -725,8 +727,6 @@
   width: 100%;
   height: 600px;
   border: 0;
-  /* Show the sheet through the demo's transparent canvas: the media filter
-     warms its contents without tinting the already themed background twice. */
   background: transparent;
 }
 

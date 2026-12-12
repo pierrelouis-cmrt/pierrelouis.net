@@ -4,7 +4,7 @@
    the pointer, with a time preview, a ghost fill and an origin marker while
    seeking. Corners and spacing come from post.css, which treats every media
    block alike; captions use the shared .post-caption strip. Colours come from
-   base.css tokens so Night Shift warms them. */
+   base.css tokens for both color schemes. */
 
 :is(pl-video-player, pl-audio-player) {
   --pl-ease: cubic-bezier(0.23, 1, 0.32, 1);

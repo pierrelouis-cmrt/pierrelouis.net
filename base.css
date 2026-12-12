@@ -32,7 +32,6 @@
 }
 
 :root {
-  /* A warm light theme follows system dark mode; native controls stay light. */
   color-scheme: light;
 
   /* Colors */
@@ -40,7 +39,10 @@
   --color-ink: #1c1c1c;
   --color-muted: #686868;
   --color-caption: #474747;
-  --color-subtle: #757575; /* Previously #7F7F7F but change for contrast */
+  --color-subtle: #757575;
+  --color-strong: #000;
+  --color-divider: var(--color-subtle);
+  --color-on-scrim: #fff;
   --color-media-bg: #f4f4f4;
   --color-external-link-bg: #ededed;
   --color-selection-bg: #d8d8d8;
@@ -49,13 +51,8 @@
   --color-code-bg: #f8f8f8;
   --color-skeleton: #ececec;
   --color-skeleton-highlight: #fafafa;
-  /* Identity here; matches the dark chain so filters interpolate smoothly. */
-  --visual-warmth: brightness(1) sepia(0) saturate(1);
-  /* Flattens an image to the skeleton tone; develop animations start here. */
-  --skeleton-develop: contrast(0) brightness(1.85) var(--visual-warmth);
-  /* Behind an open sheet: the scrim dims the page to ~70% brightness, and the
-     frame around the shrunken page lands near ink once the scrim covers it.
-     Mixed from tokens so both warm with the night palette. */
+  /* contrast(0) produces middle grey. Match it to the loading surface. */
+  --skeleton-develop: contrast(0) brightness(1.85);
   --sheet-scrim-color: color-mix(in srgb, var(--color-ink) 34%, transparent);
   --sheet-frame-color: color-mix(in srgb, var(--color-ink) 97%, var(--color-bg));
 
@@ -151,40 +148,39 @@
   --touch-target-compact: 36px;
 }
 
-/* Night Shift, applied per element rather than as a page overlay, so content
-   under translucent browser chrome and in the safe areas is warmed too.
-   Every color is its light value multiplied by the tint #fff4de, and
-   --visual-warmth is a filter fitted to that same multiply for media.
-   One-off greys elsewhere are mixed from ink and canvas instead of written as
-   literals: the multiply is linear, so the mix of two tinted colors is the
-   tinted grey, and they warm without needing a token of their own. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-bg: #fff4de;
-    --color-ink: #1c1b18;
-    --color-muted: #68645b;
-    --color-caption: #47443e;
-    --color-subtle: #757066;
-    --color-media-bg: #f4e9d4;
-    --color-external-link-bg: #ede3ce;
-    --color-selection-bg: #d8cfbc;
-    --color-sheet-bg: #f8edd7;
-    --color-panel-bg: #f5ead4;
-    --color-code-bg: #f8edd8;
-    --color-skeleton: #ece2cd;
-    --color-skeleton-highlight: #faefda;
-    --visual-warmth: brightness(0.916) sepia(0.226) saturate(1.29);
+    color-scheme: dark;
+    --color-bg: #141516;
+    --color-ink: #e9e9e8;
+    --color-strong: #f5f5f4;
+    --color-caption: #c7c9cb;
+    --color-muted: #afb1b4;
+    --color-subtle: #9fa2a6;
+    --color-divider: #484a4d;
+    --color-media-bg: #212325;
+    --color-sheet-bg: #1d1f21;
+    --color-panel-bg: #232527;
+    --color-code-bg: #1e2022;
+    --color-external-link-bg: #303336;
+    --color-selection-bg: #40536b;
+    --color-skeleton: #242424;
+    --color-skeleton-highlight: #383838;
+    --skeleton-develop: contrast(0) brightness(0.28);
+    --sheet-scrim-color: rgb(0 0 0 / 55%);
+    --sheet-frame-color: #08090a;
+    --watermark-opacity: 0.075;
+    --hover-opacity: 0.8;
   }
-}
 
-/* Filter media once, including iframe contents, without tinting page surfaces.
-   Keep this shared token in component filters so hover effects retain warmth. */
-:where(img, video, canvas, iframe, svg, object, embed):not(
-  :where(svg, object) :where(img, video, canvas, iframe, svg, object, embed)
-),
-.content-filter__symbol,
-.watermark__name {
-  filter: var(--visual-warmth);
+  /* These monochrome marks have black artwork baked into the assets. */
+  .availability__dot,
+  .split-title__dot,
+  .content-filter__symbol,
+  .watermark,
+  .mobile-menu__watermark {
+    filter: invert(1);
+  }
 }
 
 *,
@@ -305,7 +301,7 @@ img {
   background: var(--color-bg);
 }
 
-/* Multi-stop white fade adapted from raphaelsalaja.com's article layout. */
+/* Multi-stop header fade adapted from raphaelsalaja.com's article layout. */
 .site-shell.post-page::before {
   position: fixed;
   z-index: 9;
@@ -746,8 +742,6 @@ img[data-skeleton="loading"] {
   background-position: 100% 0;
   background-repeat: no-repeat;
   background-size: 400% 100%;
-  /* The skeleton tokens are already themed; warming them again drifts them
-     off the tone the develop animation starts from. */
   filter: none;
   animation: skeleton-glint var(--duration-skeleton)
     cubic-bezier(0.45, 0, 0.2, 1) var(--skeleton-phase, 0ms) infinite;
@@ -764,11 +758,9 @@ img[data-skeleton="done"] {
   }
 }
 
-/* The implicit end state is each image's own filter, which keeps the warmth
-   token and any component filter intact once the image has developed. */
 @keyframes skeleton-develop {
   from {
-    filter: var(--visual-warmth) var(--skeleton-develop);
+    filter: var(--skeleton-develop);
   }
 }
 
@@ -926,7 +918,7 @@ img[data-skeleton="done"] {
 
 .project-content__text blockquote {
   padding-left: var(--space-xl);
-  border-left: 1px solid var(--color-subtle);
+  border-left: 1px solid var(--color-divider);
 }
 
 .project-content__text pre {
@@ -1020,7 +1012,7 @@ img[data-skeleton="done"] {
   margin: var(--space-8xl) var(--footer-edge-margin) 0;
   padding: var(--space-3xl) calc(var(--page-gutter) - var(--footer-edge-margin))
     0;
-  border-top: 1px solid var(--color-subtle);
+  border-top: 1px solid var(--color-divider);
   color: var(--color-ink);
   font-size: var(--font-size-micro);
   line-height: var(--line-height-label);
@@ -1789,6 +1781,12 @@ img[data-skeleton="done"] {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+
+  /* Theme sync reads the new canvas color immediately, even when a sheet
+     opens. The universal duration above would transition it for one frame. */
+  :root {
+    transition-property: none;
   }
 
   /* Keep navigation state changes spatially legible. */

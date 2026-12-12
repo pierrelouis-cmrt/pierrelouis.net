@@ -62,7 +62,8 @@
   position: absolute;
   top: 12px;
   left: 16px;
-  color: var(--color-ink);
+  /* The photograph behind this caption stays light in either theme. */
+  color: #1c1c1c;
   font-size: var(--font-size-base);
   line-height: var(--line-height-copy);
   letter-spacing: -0.3px;

@@ -429,7 +429,7 @@
 
 .post-body mark {
   padding-inline: 0.12em;
-  background: color-mix(in srgb, #ffe47a 58%, transparent);
+  background: light-dark(rgb(255 228 122 / 58%), #594921);
   color: inherit;
 }
 
@@ -698,7 +698,7 @@
 }
 
 .post-body .katex-error {
-  color: #9d2d27;
+  color: light-dark(#9d2d27, #ff9b94);
   font-family: var(--post-code-font);
   font-size: 0.86em;
 }
@@ -725,7 +725,7 @@
   overflow-x: auto;
   border-radius: inherit;
   background: transparent;
-  color: rgba(0, 0, 0, 0.75);
+  color: light-dark(rgba(0, 0, 0, 0.75), #d7d9de);
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--color-subtle) 30%, transparent)
     transparent;
@@ -761,7 +761,7 @@
   display: flex;
   width: calc(var(--post-code-gutter-width) - 18px);
   flex-direction: column;
-  color: color-mix(in srgb, var(--color-subtle) 58%, transparent);
+  color: light-dark(rgb(117 117 117 / 58%), #919599);
   font-family: var(--post-code-font);
   font-size: 13px;
   line-height: 1.55;
@@ -826,17 +826,17 @@
   display: block;
 }
 
-/* GitHub-light syntax tones, tuned to the softer post surface. */
+/* Paired syntax colors for the two code surfaces. */
 .post-code .hljs-comment,
 .post-code .hljs-quote {
-  color: #6e7781;
+  color: light-dark(#6e7781, #9ca3ae);
   font-style: italic;
 }
 
 .post-code .hljs-keyword,
 .post-code .hljs-selector-tag,
 .post-code .hljs-subst {
-  color: #cf222e;
+  color: light-dark(#cf222e, #ff938a);
 }
 
 .post-code .hljs-string,
@@ -844,13 +844,13 @@
 .post-code .hljs-regexp,
 .post-code .hljs-template-tag,
 .post-code .hljs-template-variable {
-  color: #0a3069;
+  color: light-dark(#0a3069, #abd6ff);
 }
 
 .post-code .hljs-title,
 .post-code .hljs-title.class_,
 .post-code .hljs-title.function_ {
-  color: #8250df;
+  color: light-dark(#8250df, #d3b3ff);
 }
 
 .post-code .hljs-type,
@@ -859,36 +859,36 @@
 .post-code .hljs-literal,
 .post-code .hljs-symbol,
 .post-code .hljs-bullet {
-  color: #953800;
+  color: light-dark(#953800, #ffbc85);
 }
 
 .post-code .hljs-attr,
 .post-code .hljs-attribute,
 .post-code .hljs-variable,
 .post-code .hljs-params {
-  color: #0550ae;
+  color: light-dark(#0550ae, #83c5ff);
 }
 
 .post-code .hljs-name,
 .post-code .hljs-selector-id,
 .post-code .hljs-selector-class,
 .post-code .hljs-section {
-  color: #116329;
+  color: light-dark(#116329, #8edda5);
 }
 
 .post-code .hljs-meta,
 .post-code .hljs-meta .hljs-keyword {
-  color: #1f6feb;
+  color: light-dark(#1f6feb, #8cbaff);
 }
 
 .post-code .hljs-addition {
-  color: #116329;
-  background: #dafbe1;
+  color: light-dark(#116329, #8edda5);
+  background: light-dark(#dafbe1, #193728);
 }
 
 .post-code .hljs-deletion {
-  color: #82071e;
-  background: #ffebe9;
+  color: light-dark(#82071e, #ffaca5);
+  background: light-dark(#ffebe9, #482328);
 }
 
 /* Media blocks take the same space above and below. The body is a grid, so
@@ -1104,7 +1104,7 @@
   display: block;
   padding: 7px 12px;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.045);
+  background: light-dark(rgba(0, 0, 0, 0.045), var(--color-panel-bg));
   font-size: 14px;
   font-weight: var(--font-weight-regular);
   line-height: 1.5;
@@ -1306,7 +1306,7 @@
 }
 
 .post-lightbox__counter {
-  color: var(--color-bg);
+  color: var(--color-on-scrim);
   font-size: var(--font-size-base);
   line-height: var(--line-height-solid);
   letter-spacing: var(--tracking-normal);
@@ -1321,7 +1321,7 @@
   padding: 0 0 var(--space-2xs);
   border: 0;
   background: transparent;
-  color: var(--color-bg);
+  color: var(--color-on-scrim);
   font: inherit;
   font-size: var(--font-size-base);
   line-height: var(--line-height-solid);
@@ -1337,7 +1337,7 @@
   justify-content: center;
   gap: 2ch;
   height: var(--post-lightbox-controls-height);
-  color: var(--color-bg);
+  color: var(--color-on-scrim);
   font-size: var(--font-size-base);
   line-height: var(--line-height-solid);
   transform: translateX(-50%);

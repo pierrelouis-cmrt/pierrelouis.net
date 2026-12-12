@@ -40,7 +40,7 @@
   align-items: start;
   min-height: 57px;
   padding-top: var(--space-md);
-  border-top: 1px solid var(--color-subtle);
+  border-top: 1px solid var(--color-divider);
 }
 
 .case-study-header__identity {
@@ -62,7 +62,7 @@
 
 .case-study-header__year,
 .case-study-header__title {
-  color: #000000;
+  color: var(--color-strong);
   font-size: var(--font-size-base);
   line-height: 1.375;
 }
@@ -131,7 +131,7 @@
 
 .case-study-related__heading {
   grid-column: 1;
-  color: #000000;
+  color: var(--color-strong);
 }
 
 .case-study-related__all {

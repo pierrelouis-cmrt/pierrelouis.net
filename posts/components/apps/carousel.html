@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="light notranslate" translate="no">
+<html lang="en" class="notranslate" translate="no">
   <head>
     <meta charset="UTF-8" />
     <meta charset="utf-8" />
@@ -12,19 +12,15 @@
     />
     <style>
       :root {
-        color-scheme: light;
+        color-scheme: light dark;
         --swiper-active: #ffffff;
         --swiper-inactive: rgba(255, 255, 255, 0.75);
         --page-bg: rgba(250, 249, 249, 1);
       }
 
-      .dark {
-        --page-bg: rgba(15, 15, 15, 1);
-      }
-
       @media (prefers-color-scheme: dark) {
-        :root:not(.light) {
-          --page-bg: rgba(15, 15, 15, 1);
+        :root {
+          --page-bg: #212325;
         }
       }
 

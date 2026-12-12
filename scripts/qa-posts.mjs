@@ -31,11 +31,6 @@ const SHARED_INPUTS = [
 const COMPONENT_SELECTOR = Object.keys(POST_COMPONENTS)
   .map((tag) => `.post-body ${tag}`)
   .join(", ");
-const LIGHT_COMPONENT_BACKGROUNDS = Object.freeze({
-  "pl-carousel-demo": "rgb(250, 249, 249)",
-  "pl-full-bleed-demo": "rgb(250, 249, 249)",
-  "pl-lissajous-lab": "rgb(244, 244, 244)",
-});
 
 const collectFiles = async (directory) => {
   const files = [];
@@ -183,18 +178,18 @@ const exerciseArticleComponents = async (
 
       await frame.locator("body").waitFor({ state: "visible" });
 
-      const expectedBackground = LIGHT_COMPONENT_BACKGROUNDS[tag];
+      const expectedBackground = await component.locator("iframe").evaluate(
+        (iframe) => getComputedStyle(iframe).backgroundColor,
+      );
 
-      if (expectedBackground) {
-        const background = await frame.locator("body").evaluate(
-          (body) => getComputedStyle(body).backgroundColor,
+      const background = await frame.locator("body").evaluate(
+        (body) => getComputedStyle(body).backgroundColor,
+      );
+
+      if (background !== expectedBackground) {
+        throw new Error(
+          `expected demo background ${expectedBackground}, received ${background}`,
         );
-
-        if (background !== expectedBackground) {
-          throw new Error(
-            `expected forced light background ${expectedBackground}, received ${background}`,
-          );
-        }
       }
 
       if (tag === "pl-carousel-demo") {
@@ -218,9 +213,9 @@ const exerciseArticleComponents = async (
           (pane) => getComputedStyle(pane).backgroundColor,
         );
 
-        if (paneBackground !== "rgba(255, 255, 255, 0.96)") {
+        if (paneBackground !== "rgba(41, 43, 46, 0.96)") {
           throw new Error(
-            `expected forced light Tweakpane controls, received ${paneBackground}`,
+            `expected dark Tweakpane controls, received ${paneBackground}`,
           );
         }
 
@@ -298,6 +293,7 @@ const inspectPost = async ({ baseUrl, browser, post }) => {
   await exerciseArticleComponents(page, browserIssues, slug, "desktop");
 
   const dom = await page.evaluate(() => {
+    const canvas = getComputedStyle(document.documentElement);
     const toc = document.querySelector("[data-post-toc]");
     const h2Count = document.querySelectorAll(".post-body > h2").length;
     const tocMode = toc?.dataset.tocMode;
@@ -305,6 +301,9 @@ const inspectPost = async ({ baseUrl, browser, post }) => {
       Boolean(toc) && (tocMode === "true" ? h2Count >= 1 : h2Count >= 2);
 
     return {
+      colorScheme: canvas.colorScheme,
+      themeMatchesCanvas:
+        document.querySelector('meta[name="theme-color"]')?.content === canvas.backgroundColor,
       codeBlocks: document.querySelectorAll(".post-code-block").length,
       h1Count: document.querySelectorAll("h1").length,
       hasKatexError: Boolean(document.querySelector(".katex-error")),
@@ -322,6 +321,10 @@ const inspectPost = async ({ baseUrl, browser, post }) => {
       tocVisible: toc ? !toc.hidden : false,
     };
   });
+
+  if (dom.colorScheme !== "dark" || !dom.themeMatchesCanvas) {
+    browserIssues.push("dark color scheme or browser theme color is out of sync");
+  }
 
   if (dom.h1Count !== 1) {
     browserIssues.push(`expected one H1, found ${dom.h1Count}`);

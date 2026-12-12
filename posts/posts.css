@@ -120,7 +120,7 @@
   min-height: 72px;
   padding-block: var(--space-sm);
   align-items: start;
-  color: #000000;
+  color: var(--color-strong);
   font-size: var(--font-size-base);
   line-height: 1.375;
 }
