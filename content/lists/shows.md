@@ -23,4 +23,6 @@
 
 ## Anime
 
+- The Brilliant Healer's New Life in the Shadows
 - The Unaware Atelier Meister
+- Mashle

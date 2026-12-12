@@ -1,5 +1,10 @@
 ## November 2026
 
+- [nospeaker from Cody on X](https://x.com/codycollier/status/2124505859883716918)
+  Project on [github.com/os6/nospeaker](https://t.co/MPEKltkFxO)
+
+> Sometimes I come across fun project online. Most are fun but only a few are really surprising. But what Cody did, though, is on another level. He used the electromagnetic haptic actuator in the MacBook's trackpad to play sound! Not perfect and far from a speaker ofc, but still super cool. I always love it when people figure out ways to use hardware in way that it was never designed for.
+
 - [18 writing tips from Phoebe Waller-Bridge](https://www.instagram.com/p/Dfh2brsFqP1/)
   *Reading · mymind on ig*
 
