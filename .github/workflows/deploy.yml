@@ -23,7 +23,6 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             about
-            api
             assets
             colophon
             favicon

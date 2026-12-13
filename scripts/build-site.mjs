@@ -23,7 +23,7 @@ const ASSEMBLE_ONLY = process.argv.includes("--assemble-only");
 const DIST_DIR = path.join(ROOT, WORKER ? ".worker-dist" : "dist");
 const SITE_URL = "https://pierrelouis.net";
 const TEMP_DIST_DIR = path.join(ROOT, `.dist-tmp-${process.pid}`);
-const PUBLIC_DIRECTORIES = ["api", "assets", "favicon"];
+const PUBLIC_DIRECTORIES = ["assets", "favicon"];
 const NON_PAGE_DIRECTORIES = new Set([
   "content",
   "dist",
@@ -33,7 +33,6 @@ const NON_PAGE_DIRECTORIES = new Set([
   "src",
 ]);
 const PUBLIC_ROOT_FILES = [
-  ".htaccess",
   "404.html",
   "base.css",
   "footer.js",
@@ -89,16 +88,14 @@ const copyPublicPath = async (relativePath) => {
     path.join(ROOT, relativePath),
     path.join(TEMP_DIST_DIR, relativePath),
     {
-      filter: (source) =>
-        !isBuildCache(source) && !isAuthoringSource(source) &&
-        !(WORKER && (/\.php$/i.test(source) || path.basename(source) === ".htaccess")),
+      filter: (source) => !isBuildCache(source) && !isAuthoringSource(source),
       recursive: true,
     },
   );
 };
 
 // Every directory with an index.html in the assembled site is a page; list them
-// all in sitemap.xml, except the non-page folders (API proxies, assets, icons).
+// all in sitemap.xml, except the non-page folders (assets, icons).
 const findPageUrls = async (directory, relativeDirectory = "") => {
   const entries = await readdir(directory, { withFileTypes: true });
   const urls = [];
@@ -142,7 +139,7 @@ const assembleDist = async () => {
     ...PUBLIC_ROOT_FILES,
     ...PUBLIC_DIRECTORIES,
     ...(await getPageDirectories()),
-  ].filter((entry) => !WORKER || !["api", ".htaccess"].includes(entry));
+  ];
 
   await rm(TEMP_DIST_DIR, { force: true, recursive: true });
   await mkdir(TEMP_DIST_DIR, { recursive: true });

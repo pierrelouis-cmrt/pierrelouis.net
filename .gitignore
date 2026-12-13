@@ -6,10 +6,6 @@ src/output-dev.css
 src/output-*.css
 src/.output-temp.css
 
-/_cache/*
-!/_cache/.htaccess
-!/_cache/.gitkeep
-
 dist/
 /dist/*
 

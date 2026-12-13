@@ -33,13 +33,13 @@ test("weather cache ignores arbitrary queries, refreshes and caps stale fallback
   assert.equal(failed.headers.get("Cache-Control"), "no-store");
 });
 
-test("weather stays available without cache, rejects writes and hides paused endpoints", async () => {
+test("weather stays available without cache, rejects writes and rejects unknown API routes", async () => {
   const response = await weather(req, { waitUntil() {} }, { match: outage, put: outage }, async () => data);
   assert.deepEqual(await response.json(), data);
   const post = await weather(new Request(req, { method: "POST" }));
   assert.equal(post.status, 405);
   assert.equal(post.headers.get("Allow"), "GET");
-  const missing = await worker.fetch(new Request("https://pierrelouis.net/api/lastfm.php"));
+  const missing = await worker.fetch(new Request("https://pierrelouis.net/api/unknown"));
   assert.equal(missing.status, 404);
 });
 
