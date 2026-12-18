@@ -8,8 +8,6 @@ type: article
 
 Maybe one day my writing will be an issue. Before getting into journalism or becoming controversial, though, I'd like to point out the irony in that pun: "issue" is a French word that English took the liberty of reshaping it over time. And it's far from being the only one. So how can English not be English?
 
----
-
 ## Chapter 1: The rational choice
 
 I'm a student, soon to be an engineer. When a question is given to me, whatever it is, I tend to read it as a scientific problem. So let's do that. Today, most of the grammar is actually Germanic. This old Germanic English was the starting point and what became the baseline of the current English language. Over time, however, English evolved into a complex blend of influences.
