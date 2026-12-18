@@ -57,8 +57,6 @@ It is precisely this duality or sometimes even layering that makes us capable of
 
 Essays are usually much more nuanced, but I didn't want this one to be. After all this, why bother using English's nuanced vocabulary? Let's make it abrupt: yes, English is still English.
 
----
-
 [^1]: Thomas Finkenstaedt & Dieter Wolff, *Ordered Profusion: Studies in Dictionaries and the English Lexicon* (Heidelberg: Carl Winter, 1973), an analysis of the *Shorter Oxford English Dictionary* (3rd ed.) finding roughly 58% of entries derive from French or Latin.
 [^2]: Oxford English Corpus (Oxford University Press), a corpus of over 2 billion words of written English, in which 96 of the 100 most frequently used words have Germanic roots.
 [^3]: Joseph M. Williams, *Origins of the English Language: A Social and Linguistic History* (New York: Free Press, 1975). Based on 10,000 words from real-world business letters grouped into frequency bands of 1,000: the top 1,000 are 83% Germanic (11% French, 2% Latin), while ranks 1,001–2,000 shift to 34% Germanic vs. 57% French and Latin combined (46% French, 11% Latin).
