@@ -43,7 +43,7 @@ One could argue that English isn't English anymore. It just changed too much. Bu
 
 English actually changes its "planks" by itself! Going back to my intro pun gives us the perfect example. The word issue has a French origin, and its core meaning is the idea of "something coming out". It started as an actual exit, closest to the French meaning, then evolved to what comes out of a legal dispute (which gave the "problem" meaning) and last what is put out to the public (which is why we also use issue for a magazine/journal edition). This is clear appropriation (not in a negative way, of course), and it is enough to consider issue an English word, not a French one anymore.
 
-The question is not simply whether English remains English after changing. Unlike a ship—or any inanimate object—a language is alive and continually evolving. Yes, they are "French", but have now become more English than ever.
+The question is not simply whether English remains English after changing. Unlike a ship (or any inanimate object), a language is alive and continually evolving. Yes, they are "French", but have now become more English than ever.
 
 ## Chapter 3: What makes English "English"
 
