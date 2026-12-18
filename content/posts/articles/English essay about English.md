@@ -4,6 +4,10 @@ description: "Did English lose its English-ness because of its own evolution ove
 date: 2026-12-18
 slug: is-english-still-english
 type: article
+tags:
+  - language
+  - etymology
+  - philosophy
 ---
 
 Maybe one day my writing will be an issue. Before getting into journalism or becoming controversial, though, I'd like to point out the irony in that pun: "issue" is a French word that English took the liberty of reshaping it over time. And it's far from being the only one. So how can English not be English?
