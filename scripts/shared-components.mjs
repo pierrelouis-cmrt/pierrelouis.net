@@ -232,9 +232,9 @@ export const renderSiteHeader = (config) => {
                   More About Me
                 </h2>
                 <nav class="mobile-menu__links" aria-label="More about me">
-                  <a class="mobile-menu__link" href="${root}about/"${currentPage(active, "about")}>Who I am</a>
-                  <a class="mobile-menu__link" href="${root}now/"${currentPage(active, "now")}>What I'm doing</a>
-                  <a class="mobile-menu__link" href="${root}someday/"${currentPage(active, "someday")}>Where I'm going</a>
+                  <a class="mobile-menu__link" href="${root}about/"${currentPage(active, "about")}>About</a>
+                  <a class="mobile-menu__link" href="${root}now/"${currentPage(active, "now")}>Now</a>
+                  <a class="mobile-menu__link" href="${root}someday/"${currentPage(active, "someday")}>Someday</a>
                 </nav>
               </section>
 
