@@ -231,7 +231,6 @@
 }
 
 .post-hero__meta,
-.post-hero__title,
 .post-hero__dek,
 .post-hero__media,
 .post-body > *,
@@ -258,7 +257,8 @@
 }
 
 .post-hero__title {
-  max-width: 14ch;
+  grid-column: 1 / -1;
+  max-width: 14em;
   margin: var(--space-xl) auto 0;
   font-size: clamp(36px, 3.7vw, 52px);
   font-weight: 420;
