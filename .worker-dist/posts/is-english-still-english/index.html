@@ -1,0 +1,445 @@
+
+
+
+
+
+<!doctype html>
+<html lang="en" class="notranslate" translate="no">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="google" content="notranslate" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Is English still “English” if most of its vocabulary comes from other languages?</title>
+    <meta name="description" content="Did English lose its English-ness because of its own evolution over time?" />
+    <meta property="og:title" content="Is English still “English” if most of its vocabulary comes from other languages? - Pierre-Louis" />
+    <meta property="og:description" content="Did English lose its English-ness because of its own evolution over time?" />
+    <meta property="og:type" content="article" />
+    <link rel="canonical" href="https://pierrelouis.net/posts/is-english-still-english/" />
+    <meta property="og:url" content="https://pierrelouis.net/posts/is-english-still-english/" />
+    <meta property="og:site_name" content="Pierre-Louis" />
+    <meta
+      property="og:image"
+      content="https://pierrelouis.net/assets/og-image.png?v=4"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta
+      property="og:image:alt"
+      content="Pierre-Louis, design engineer, above four featured project images"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="/favicon/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
+    <link rel="shortcut icon" href="/favicon/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Pierre-Louis" />
+    <link rel="manifest" href="/favicon/site.webmanifest" />
+    <script>
+      // Hold back the browser's instant jump to a #section on arrival so
+      // post.js can smooth-scroll there once the layout is ready.
+      (() => {
+        try {
+          const navigation = performance.getEntriesByType("navigation")[0];
+          if (
+            location.hash.length > 1 &&
+            (!navigation || navigation.type === "navigate") &&
+            !matchMedia("(prefers-reduced-motion: reduce)").matches
+          ) {
+            window.__postArrivalHash = location.hash;
+            // Browsers read the fragment from the current URL once parsing
+            // ends; post.js puts it back after that, as it starts scrolling.
+            history.replaceState(history.state, "", location.pathname + location.search);
+          }
+        } catch {}
+      })();
+    </script>
+    <link rel="stylesheet" href="../../base-31b1267184.css" />
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min-1909512735.css" />
+    <link rel="stylesheet" href="../post-c7fa03b26e.css" />
+
+    <script src="../../script-f0daf7309f.js" defer></script>
+    <script src="../post-cc1ab4f110.js" defer></script>
+
+    <script src="../../footer-46b871ea60.js" defer></script>
+  </head>
+  <body>
+    <div
+      class="site-shell post-page"
+      data-header-backdrop=""
+      data-header-nav="dark"
+      data-post-type="article"
+
+    >
+      <header class="site-header" aria-label="Primary navigation">
+        <a class="brand-mark brand-mark--back" href="../" aria-label="Back">
+          <span class="brand-mark__back-full">Back</span>
+          <span class="brand-mark__back-short" aria-hidden="true">Back</span>
+        </a>
+
+        <nav class="primary-nav" aria-label="Main pages">
+          <a class="primary-nav__link" href="../../projects/">Projects</a>
+          <a class="primary-nav__link" href="../../posts/">Posts</a>
+          <a class="primary-nav__link" href="../../photos/">Photos</a>
+        </nav>
+
+        <div class="more-menu" data-more-menu>
+          <button
+            class="more-menu__toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="more-menu-panel"
+            data-more-menu-toggle
+          >
+            More <span aria-hidden="true">↓</span>
+          </button>
+
+          <nav
+            class="more-menu__panel"
+            id="more-menu-panel"
+            aria-label="More pages"
+            data-more-menu-panel
+            hidden
+          >
+            <a class="more-menu__link" href="../../about/">About</a>
+            <a class="more-menu__link" href="../../now/">Now</a>
+            <a class="more-menu__link" href="../../someday/">Someday</a>
+            <a class="more-menu__link" href="../../lists/">Lists</a>
+          </nav>
+        </div>
+
+        <div class="mobile-menu" data-mobile-menu>
+          <button
+            class="mobile-menu__toggle"
+            type="button"
+            aria-label="Open menu"
+            aria-expanded="false"
+            aria-controls="mobile-menu-panel"
+            data-mobile-menu-toggle
+          >
+            <span class="mobile-menu__toggle-line"></span>
+            <span class="mobile-menu__toggle-line"></span>
+          </button>
+
+          <div
+            class="mobile-menu__panel"
+            id="mobile-menu-panel"
+            data-mobile-menu-panel
+            hidden
+          >
+            <div class="mobile-menu__bar">
+              <a
+                class="mobile-menu__brand mobile-menu__brand--back"
+                href="../"
+                aria-label="Back"
+              >
+                <span class="mobile-menu__brand__back-full">Back</span>
+                <span class="mobile-menu__brand__back-short" aria-hidden="true">Back</span>
+              </a>
+            </div>
+
+            <div class="mobile-menu__layout">
+              <section
+                class="mobile-menu__section mobile-menu__section--main"
+                aria-labelledby="mobile-menu-main"
+              >
+                <h2 class="mobile-menu__eyebrow" id="mobile-menu-main">
+                  Main Pages
+                </h2>
+                <nav class="mobile-menu__links" aria-label="Main pages">
+                  <a class="mobile-menu__link" href="../../projects/">Projects</a>
+                  <a class="mobile-menu__link" href="../../posts/">Posts</a>
+                  <a class="mobile-menu__link" href="../../photos/">Photos</a>
+                </nav>
+              </section>
+
+              <section
+                class="mobile-menu__section mobile-menu__section--latest"
+                aria-labelledby="mobile-menu-latest"
+              >
+                <h2 class="mobile-menu__eyebrow" id="mobile-menu-latest">
+                  Latest
+                </h2>
+                <a
+                  class="mobile-menu__latest-link"
+                  href="../../projects/capecl/"
+                >
+                  <span class="mobile-menu__latest-title"
+                    >CapECL</span
+                  >
+                  <span class="mobile-menu__latest-media" aria-hidden="true">
+                    <img
+                      class="mobile-menu__latest-image"
+                      data-deferred-src="../../assets/mobile-menu/capecl.webp"
+                      width="336"
+                      height="167"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <noscript>
+                      <img
+                        class="mobile-menu__latest-image"
+                        src="../../assets/mobile-menu/capecl.webp"
+                        width="336"
+                        height="167"
+                        alt=""
+                      />
+                    </noscript>
+                  </span>
+                  <span class="mobile-menu__see-more">See More <span aria-hidden="true">↗</span></span>
+                </a>
+              </section>
+
+              <section
+                class="mobile-menu__section mobile-menu__section--about"
+                aria-labelledby="mobile-menu-about"
+              >
+                <h2 class="mobile-menu__eyebrow" id="mobile-menu-about">
+                  More About Me
+                </h2>
+                <nav class="mobile-menu__links" aria-label="More about me">
+                  <a class="mobile-menu__link" href="../../about/">About</a>
+                  <a class="mobile-menu__link" href="../../now/">Now</a>
+                  <a class="mobile-menu__link" href="../../someday/">Someday</a>
+                </nav>
+              </section>
+
+              <section
+                class="mobile-menu__section mobile-menu__section--links"
+                aria-labelledby="mobile-menu-links"
+              >
+                <h2 class="mobile-menu__eyebrow" id="mobile-menu-links">
+                  More Links
+                </h2>
+                <nav class="mobile-menu__links" aria-label="More links">
+                  <a class="mobile-menu__link" href="../../lists/">Catalogs</a>
+                  <a class="mobile-menu__link" href="../../links/">Links &amp; Socials</a>
+                </nav>
+              </section>
+            </div>
+
+            <img
+              class="mobile-menu__watermark"
+              data-deferred-src="../../assets/image_mobile_watermark.png"
+              data-no-skeleton
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              decoding="async"
+            />
+            <noscript>
+              <img
+                class="mobile-menu__watermark"
+                src="../../assets/image_mobile_watermark.png"
+                alt=""
+                aria-hidden="true"
+              />
+            </noscript>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <article>
+          <header class="post-hero">
+
+
+            <p class="post-hero__meta">
+              <time class="post-hero__date" datetime="2026-12-18">December 18, 2026</time>
+              <span class="post-hero__tag">Article</span>
+            </p>
+
+            <h1 class="post-hero__title">Is English still “English” if most of its vocabulary comes from other languages?</h1>
+            <p class="post-hero__dek">Did English lose its English-ness because of its own evolution over time?</p>
+
+
+          </header>
+
+          <div class="post-reading">
+
+            <nav
+              class="post-toc"
+              aria-label="Table of contents"
+              data-post-toc
+              data-toc-mode="auto"
+              hidden
+            >
+              <div class="post-toc__desktop" data-post-toc-desktop></div>
+              <div class="post-toc__mobile">
+                <button
+                  class="post-toc__mobile-toggle"
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls="post-toc-panel"
+                  data-post-toc-toggle
+                >
+                  <span class="post-toc__current" data-post-toc-current></span>
+                  <svg class="post-toc__chevron" width="10" height="16" viewBox="0 0 10 16" aria-hidden="true">
+                    <path fill="currentColor" d="M.21 5.352a.714.714 0 0 1 1.01 0L5 9.132l3.78-3.78a.714.714 0 0 1 1.01 1.01l-4.285 4.286a.714.714 0 0 1-1.01 0L.209 6.362a.714.714 0 0 1 0-1.01" />
+                  </svg>
+                </button>
+                <div
+                  class="post-toc__mobile-panel"
+                  id="post-toc-panel"
+                  aria-hidden="true"
+                  data-post-toc-panel
+                >
+                  <div class="post-toc__mobile-scroll" data-post-toc-mobile></div>
+                </div>
+              </div>
+            </nav>
+
+
+            <div class="post-body">
+<p>Maybe one day my writing will be an issue. Before getting into journalism or becoming controversial, though, I’d like to point out the irony in that pun: “issue” is a French word that English took the liberty of reshaping it over time. And it’s far from being the only one. So how can English not be English?</p>
+<h2 id="chapter-1-the-rational-choice">Chapter 1: The rational choice</h2>
+<p>I’m a student, soon to be an engineer. When a question is given to me, whatever it is, I tend to read it as a scientific problem. So let’s do that. Today, most of the grammar is actually Germanic. This old Germanic English was the starting point and what became the baseline of the current English language. Over time, however, English evolved into a complex blend of influences.</p>
+<p>Grammar is invisible, but vocabulary is easier to see, and it is, after all, what this essay is about. Nearly sixty percent of English words are French or Latin. This percentage originates from a 1973 study based on a mid-20th-century dictionary.<sup class="post-footnote-ref" id="footnote-ref-1"><a href="#footnote-1" role="doc-noteref" aria-label="Read footnote 1">1</a></sup> But what if we looked at usage frequency instead? It should give us a more insightful point of view. In fact, we don’t really want “the” to have the same weight as an obscure medical term.</p>
+<p>The Oxford English Corpus makes it easy to examine the 100 most frequently used words. In those, 96% of them are Germanic.<sup class="post-footnote-ref" id="footnote-ref-2"><a href="#footnote-2" role="doc-noteref" aria-label="Read footnote 2">2</a></sup> Only a handful of words aren’t Germanic in this list: “people”, “use”, “just” and “because”. If we look at the top 1000 words, it drops slightly to 83% Germanic words, which is still very much the majority.<sup class="post-footnote-ref" id="footnote-ref-3"><a href="#footnote-3" role="doc-noteref" aria-label="Read footnote 3">3</a></sup></p>
+<p>It’s quite clear that the core Germanic structure of English didn’t disappear. But some more transparency is needed: those percentages are somewhat biased (inflated in fact) because about 83% of the top 100 are “function” words and not “content” words (like pronouns, prepositions or conjunctions). One could argue those function words are, like grammar, part of the language’s invisible skeleton. Yet they account for only 20% of the 1,000 most frequent words, leaving the broader pattern largely unchanged.<sup class="post-footnote-ref" id="footnote-ref-4"><a href="#footnote-4" role="doc-noteref" aria-label="Read footnote 4">4</a></sup> Finally, we could look at the 1001-2000 band, where it drops to 34% Germanic vs. 57% French or Latin.<sup class="post-footnote-ref" id="footnote-ref-3-2"><a href="#footnote-3" role="doc-noteref" aria-label="Read footnote 3">3</a></sup></p>
+<p>The scientific approach leads us to a pretty simple answer: most English words are French or Latin, but the words people use most often are predominantly Germanic. The essay’s question is only true for a certain way of analysing and counting the words.</p>
+<p>Inspecting a static snapshot of a language like we did can be useful, but we could be missing something. English has been evolving without ever stopping by borrowing foreign words. The Germanic structure (overall “shape”) stayed unchanged, but the more specialized foreign words progressively spread across most of the vocabulary.</p>
+<p>Did English lose its English-ness because of its own evolution over time?</p>
+<h2 id="chapter-2-the-ship-of-theseus-aka-theseuss-paradox">Chapter 2: The Ship of Theseus (aka. Theseus’s Paradox)</h2>
+<p>Perhaps a more philosophical approach will lead us to a more interesting answer.</p>
+<p>Defining a language purely on its grammar and vocabulary could be seen as naïve. How it changes over time shouldn’t be put aside. This is the main topic of this chapter. We have to ask ourselves what makes something remain itself while the parts it is composed of change. This is exactly what Theseus’s Paradox is about.</p>
+<blockquote>
+<p>The ship wherein Theseus and the youth of Athens returned from Crete had thirty oars, and was preserved by the Athenians down even to the time of Demetrius Phalereus, for they took away the old planks as they decayed, putting in new and strong timber in their places, insomuch that this ship became a standing example among the philosophers, for the logical question of things that grow; one side holding that the ship remained the same, and the other contending that it was not the same.
+—  Plutarch, <em>Life of Theseus</em> 23.1<sup class="post-footnote-ref" id="footnote-ref-5"><a href="#footnote-5" role="doc-noteref" aria-label="Read footnote 5">5</a></sup></p>
+</blockquote>
+<p>In this essay, Old English would be the original hull. Borrowed words and evolution of meaning would be the replacement planks.</p>
+<p>One could argue that English isn’t English anymore. It just changed too much. But those who argue this are exactly the ones who would look at all the changes individually, focusing on their foreign aspect. In my opinion, they really can’t see the forest for the trees.</p>
+<p>English actually changes its “planks” by itself! Going back to my intro pun gives us the perfect example. The word issue has a French origin, and its core meaning is the idea of “something coming out”. It started as an actual exit, closest to the French meaning, then evolved to what comes out of a legal dispute (which gave the “problem” meaning) and last what is put out to the public (which is why we also use issue for a magazine/journal edition). This is clear appropriation (not in a negative way, of course), and it is enough to consider issue an English word, not a French one anymore.</p>
+<p>The question is not simply whether English remains English after changing. Unlike a ship (or any inanimate object), a language is alive and continually evolving. Yes, they are “French”, but have now become more English than ever.</p>
+<h2 id="chapter-3-what-makes-english-english">Chapter 3: What makes English “English”</h2>
+<p>We are past the simple idea of continuity of identity. Change IS the identity. English’s continual evolution is one of the things that makes it English. Variety does much more for a language than one could think. English is full of specific words, the result of the combination of other languages. English is full of nuances, the result of the multiple layers of meaning inside every single word.</p>
+<p>Unlike other languages, where adding a new word usually makes the old one obsolete, English kept far more duplicates, and the borrowed word didn’t always stay the most used one of the two. The most famous examples come after the 1066 Norman Conquest, when the English-speaking peasants kept the Germanic words for the livestock (sheep, pig, cow) while the French-speaking nobles kept their own words for the meat they ate (mutton, pork, beef).</p>
+<p>English is also split between its Germanic roots and French or Latin words. The Germanic vocabulary stayed more informal, warm and human, while French words are often more specific and formal. Freedom is personal, liberty is political. Help is more human whereas assist is more legal or corporate. Some words have no direct equivalent, yet serve remarkably specific purposes. Connoisseur is a French word stuck in an older spelling with a narrowed down meaning. Very formal and elevated tone.</p>
+<p>It is precisely this duality or sometimes even layering that makes us capable of putting words on emotions, creating wordplay, taking advantage of double meanings, or being more formal or casual.</p>
+<p>Essays are usually much more nuanced, but I didn’t want this one to be. After all this, why bother using English’s nuanced vocabulary? Let’s make it abrupt: yes, English is still English.</p>
+            </div>
+          </div>
+
+          <footer class="post-endmatter" aria-label="Article information">
+            <div class="post-endmatter__inner">
+              <section aria-labelledby="post-tags-title">
+                <h2 class="post-endmatter__label" id="post-tags-title">Tags</h2>
+                <ul class="post-tags">
+
+                  <li><span class="post-tags__tag">language</span></li>
+
+                  <li><span class="post-tags__tag">etymology</span></li>
+
+                  <li><span class="post-tags__tag">philosophy</span></li>
+
+                </ul>
+              </section>
+
+              <section class="post-author" aria-labelledby="post-author-title">
+                <h2 class="post-endmatter__label" id="post-author-title">Author</h2>
+                <p class="post-author__name">Pierre-Louis</p>
+              </section>
+
+
+              <section aria-labelledby="post-footnotes-title">
+                <h2 class="post-endmatter__label" id="post-footnotes-title">Footnotes</h2>
+<ol class="post-footnotes">
+<li class="post-footnotes__item" id="footnote-1" role="doc-endnote"><p>Thomas Finkenstaedt &amp; Dieter Wolff, <em>Ordered Profusion: Studies in Dictionaries and the English Lexicon</em> (Heidelberg: Carl Winter, 1973), an analysis of the <em>Shorter Oxford English Dictionary</em> (3rd ed.) finding roughly 58% of entries derive from French or Latin. <a class="post-footnote-backref" href="#footnote-ref-1" aria-label="Return to footnote 1 reference"><svg class="post-footnote-backref__icon" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10 2.5v3.25a2 2 0 0 1-2 2H2.75M5.25 5 2.5 7.75l2.75 2.75" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>
+</li>
+<li class="post-footnotes__item" id="footnote-2" role="doc-endnote"><p>Oxford English Corpus (Oxford University Press), a corpus of over 2 billion words of written English, in which 96 of the 100 most frequently used words have Germanic roots. <a class="post-footnote-backref" href="#footnote-ref-2" aria-label="Return to footnote 2 reference"><svg class="post-footnote-backref__icon" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10 2.5v3.25a2 2 0 0 1-2 2H2.75M5.25 5 2.5 7.75l2.75 2.75" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>
+</li>
+<li class="post-footnotes__item" id="footnote-3" role="doc-endnote"><p>Joseph M. Williams, <em>Origins of the English Language: A Social and Linguistic History</em> (New York: Free Press, 1975). Based on 10,000 words from real-world business letters grouped into frequency bands of 1,000: the top 1,000 are 83% Germanic (11% French, 2% Latin), while ranks 1,001–2,000 shift to 34% Germanic vs. 57% French and Latin combined (46% French, 11% Latin). <a class="post-footnote-backref" href="#footnote-ref-3" aria-label="Return to footnote 3 reference"><svg class="post-footnote-backref__icon" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10 2.5v3.25a2 2 0 0 1-2 2H2.75M5.25 5 2.5 7.75l2.75 2.75" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a> <a class="post-footnote-backref" href="#footnote-ref-3" aria-label="Return to footnote 3 reference"><svg class="post-footnote-backref__icon" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10 2.5v3.25a2 2 0 0 1-2 2H2.75M5.25 5 2.5 7.75l2.75 2.75" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>
+</li>
+<li class="post-footnotes__item" id="footnote-4" role="doc-endnote"><p>Meral Öztürk, “Function Words in Word Frequency Lists for EFL Learners” (2019), analyzing Paul Nation’s BNC-COCA frequency lists (202 function words in the top 1,000, or ~20%) and citing Adam Kilgarriff’s (1995) lemmatized British National Corpus list (~83% function words in the top 100). <a class="post-footnote-backref" href="#footnote-ref-4" aria-label="Return to footnote 4 reference"><svg class="post-footnote-backref__icon" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10 2.5v3.25a2 2 0 0 1-2 2H2.75M5.25 5 2.5 7.75l2.75 2.75" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>
+</li>
+<li class="post-footnotes__item" id="footnote-5" role="doc-endnote"><p>English translation by John Dryden. <a class="post-footnote-backref" href="#footnote-ref-5" aria-label="Return to footnote 5 reference"><svg class="post-footnote-backref__icon" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10 2.5v3.25a2 2 0 0 1-2 2H2.75M5.25 5 2.5 7.75l2.75 2.75" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>
+</li>
+</ol>
+              </section>
+
+
+
+            </div>
+          </footer>
+
+        </article>
+      </main>
+
+      <footer class="site-footer">
+        <div class="site-footer__content">
+          <div class="site-footer__location" aria-label="Location and weather">
+            <span>Lyon, France</span>
+            <span data-footer-weather>Weather loading...</span>
+          </div>
+
+          <nav
+            class="site-footer__group site-footer__group--contact"
+            aria-label="Contact links"
+          >
+            <a
+              class="site-footer__link"
+              href="mailto:contact@pierrelouis.net"
+              data-copy-email
+              data-email="contact@pierrelouis.net"
+              >Copy Email</a
+            >
+            <a class="site-footer__link" href="../../links/">Links &amp; Socials</a>
+          </nav>
+
+          <nav
+            class="site-footer__group site-footer__group--info"
+            aria-label="Site information"
+          >
+            <a class="site-footer__link" href="../../colophon/">Colophon</a>
+            <a class="site-footer__link" href="../../imprint/">Imprint</a>
+            <span class="site-footer__copyright-slot">
+              <span class="site-footer__copyright"
+                >©<span data-footer-year>2026</span></span
+              >
+            </span>
+          </nav>
+        </div>
+
+        <div class="watermark" aria-hidden="true">
+          <span class="watermark__name watermark__name--first"></span>
+          <span class="watermark__dash"></span>
+          <span class="watermark__name watermark__name--last"></span>
+        </div>
+      </footer>
+    </div>
+
+    <div class="post-lightbox" data-post-lightbox hidden>
+      <div
+        class="post-lightbox__dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Expanded article image"
+      >
+        <button
+          class="post-lightbox__backdrop"
+          type="button"
+          data-post-lightbox-close
+          aria-label="Close expanded image"
+        ></button>
+        <figure class="post-lightbox__figure">
+          <img class="post-lightbox__image" data-post-lightbox-image alt="" />
+          <figcaption
+            class="post-lightbox__nav"
+            data-post-lightbox-nav
+            aria-label="Article image navigation"
+          >
+            <button class="post-lightbox__nav-button" type="button" data-post-lightbox-prev aria-label="Previous image"><span aria-hidden="true">←</span></button>
+            <span class="post-lightbox__counter" data-post-lightbox-counter aria-live="polite"></span>
+            <button class="post-lightbox__nav-button" type="button" data-post-lightbox-next aria-label="Next image"><span aria-hidden="true">→</span></button>
+          </figcaption>
+        </figure>
+        <button class="post-lightbox__close" type="button" data-post-lightbox-close aria-label="Close expanded image">Close</button>
+      </div>
+    </div>
+
+  </body>
+</html>
