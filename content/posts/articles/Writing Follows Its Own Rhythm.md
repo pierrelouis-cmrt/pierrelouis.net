@@ -1,6 +1,6 @@
 ---
-title: "Writing Follows Its Own Rhythm"
-description: "Why I stopped forcing myself to write — and learned to follow the rhythm of my own ideas."
+title: Writing Follows Its Own Rhythm
+description: Why I stopped forcing myself to write; and learned to follow the rhythm of my own ideas.
 date: 2026-04-25
 slug: writing-follows-its-own-rhythm
 type: note
