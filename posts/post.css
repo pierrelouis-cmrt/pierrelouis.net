@@ -1,3 +1,5 @@
+@import "../assets/fonts/libre-baskerville-latin.css";
+
 .post-page {
   --post-hero-tag-color: var(--color-subtle);
   --post-copy-size: var(--font-size-base);
@@ -1431,7 +1433,6 @@ body.has-post-lightbox-open {
     max-height: none;
     margin-top: 0;
     overflow: visible;
-    transition: top var(--duration-medium) var(--ease-out);
   }
 
   .post-toc__desktop {
@@ -1448,7 +1449,7 @@ body.has-post-lightbox-open {
 
   .post-toc__mobile {
     position: fixed;
-    top: var(--post-toc-sticky-top);
+    top: 0;
     left: 0;
     display: block;
     width: 100%;
@@ -1457,24 +1458,22 @@ body.has-post-lightbox-open {
     background: var(--color-bg);
     opacity: 0;
     pointer-events: none;
-    transform: translateY(-4px);
+    transform: translateY(calc(var(--post-toc-sticky-top) - 4px));
     visibility: hidden;
     transition:
       opacity var(--duration-fast) var(--ease-out),
-      top var(--duration-medium) var(--ease-out),
-      transform var(--duration-fast) var(--ease-out),
+      transform var(--duration-medium) var(--ease-out),
       visibility 0s linear var(--duration-fast);
   }
 
   .post-toc.is-stuck .post-toc__mobile {
     opacity: 1;
     pointer-events: auto;
-    transform: translateY(0);
+    transform: translateY(var(--post-toc-sticky-top));
     visibility: visible;
     transition:
       opacity var(--duration-fast) var(--ease-out),
-      top var(--duration-medium) var(--ease-out),
-      transform var(--duration-fast) var(--ease-out),
+      transform var(--duration-medium) var(--ease-out),
       visibility 0s;
   }
 

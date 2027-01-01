@@ -8,6 +8,7 @@
   const render = (state, song, detail) => {
     find("song").textContent = song;
     find("artist").textContent = detail;
+    find("link").title = `${song} — ${detail}`;
     widget.dataset.listeningState = state;
     widget.setAttribute("aria-busy", "false");
   };
@@ -19,8 +20,11 @@
     if (!response.ok) throw new Error(`Listening API returned ${response.status}`);
     const { track } = await response.json();
 
-    render("ready", track.name,
-      `${track.artist} · ${track.plays} ${track.plays === 1 ? "play" : "plays"}`);
+    const plays = `${track.plays} ${track.plays === 1 ? "play" : "plays"}`;
+    render("ready", track.name, `${track.artist} · ${plays}`);
+    const artist = document.createElement("span");
+    artist.textContent = track.artist;
+    find("artist").replaceChildren(artist, ` · ${plays}`);
     find("link").href = track.url;
 
     if (track.image) {

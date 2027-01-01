@@ -59,14 +59,9 @@ document.querySelectorAll("[data-video-toggle]").forEach((button) => {
 
     for (const button of buttons) {
       const isActive = button.dataset.projectFilter === activeFilter;
-      const count = button.querySelector("[data-filter-count]");
 
       button.classList.toggle("is-active", isActive);
       button.setAttribute("aria-pressed", String(isActive));
-
-      if (count) {
-        count.hidden = !isActive;
-      }
     }
   };
 

@@ -1,24 +1,21 @@
+/* Text uses the embedded subset from the first frame, so nothing rewraps when a
+   font file lands. The full files below only add what the subset lacks. */
+@import "./assets/fonts/sora-latin.css";
+
 @font-face {
   font-family: "Sora";
   src: url("./assets/fonts/Sora-Variable.woff2") format("woff2");
   font-weight: 100 800;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-017F;
 }
 
+/* Until this loads, the browser slants Sora Latin, whose widths match. */
 @font-face {
   font-family: "Sora";
   src: url("./assets/fonts/Sora-VariableItalic.woff2") format("woff2");
   font-weight: 100 800;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Libre Baskerville";
-  src: url("./assets/fonts/LibreBaskerville-Italic-Variable.ttf")
-    format("truetype");
-  font-weight: 400 700;
   font-style: italic;
   font-display: swap;
 }
@@ -50,7 +47,7 @@
 
   /* Typography */
   --font-family-sans:
-    "Sora", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    "Sora", "Sora Latin", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-weight-regular: 400;
   --font-weight-italic: 500;
   --font-size-micro: 12px;
@@ -412,7 +409,9 @@ main {
 }
 
 .more-menu__toggle {
-  width: fit-content;
+  /* Keep the same target for More and Close. */
+  display: block;
+  min-width: 4.25em;
 }
 
 .more-menu {
@@ -558,6 +557,7 @@ main {
 }
 
 .content-filter__content {
+  position: relative;
   display: grid;
   gap: 0;
   max-width: min(100%, 440px);
@@ -599,21 +599,53 @@ main {
   outline-offset: 3px;
 }
 
-.content-filter__button.is-active {
+.content-filter__button.is-active :is(.content-filter__label, .content-filter__count),
+.content-filter__label::after,
+.content-filter__count::before {
   font-weight: var(--font-weight-italic);
   font-style: italic;
   font-variation-settings: "wght" var(--font-weight-italic);
 }
 
+/* The hidden copies hold the width of the italic, unfiltered state, so selecting
+   a filter or narrowing a search never moves the next button. */
+.content-filter__label,
 .content-filter__count {
+  display: inline-grid;
+}
+
+.content-filter__label > span,
+.content-filter__label::after,
+.content-filter__count > span,
+.content-filter__count::before {
+  grid-area: 1 / 1;
+}
+
+.content-filter__label::after {
+  content: attr(data-label);
+  visibility: hidden;
+}
+
+.content-filter__count {
+  margin-left: 0.3em;
   font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.content-filter__button:not(.is-active) .content-filter__count {
+  color: var(--color-muted);
 }
 
 .content-filter__count::before {
-  content: " (";
+  content: "(" attr(data-total) ")";
+  visibility: hidden;
 }
 
-.content-filter__count::after {
+.content-filter__count > span::before {
+  content: "(";
+}
+
+.content-filter__count > span::after {
   content: ")";
 }
 
@@ -674,6 +706,9 @@ main {
 }
 
 .content-filter__empty {
+  /* Use the existing gap before the intro copy for the empty state. */
+  position: absolute;
+  top: calc(100% + 4px);
   margin: 0;
   color: var(--color-subtle);
 }
@@ -1029,6 +1064,22 @@ img[data-skeleton="done"] {
 
 .site-footer__location {
   grid-area: location;
+}
+
+[data-footer-weather] {
+  align-self: stretch;
+  font-variant-numeric: tabular-nums;
+}
+
+/* At small widths a long condition can wrap onto a second line. */
+@media (max-width: 390px) {
+  [data-footer-weather] {
+    min-height: 2lh;
+  }
+}
+
+[data-copy-email] {
+  min-width: min(100%, 9em);
 }
 
 .site-footer__group--contact {

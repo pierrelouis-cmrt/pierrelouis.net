@@ -121,10 +121,14 @@
         bottom: var(--space-md);
         left: 50%;
         transform: translateX(-50%);
-        display: flex;
+        /* Keep the swatches centred even while the button is still streaming. */
+        --chip-size: clamp(24px, 6vw, 28px);
+        --button-size: 108px;
+        display: grid;
+        grid-template-columns: repeat(3, var(--chip-size)) var(--button-size);
+        grid-template-rows: max(var(--chip-size), clamp(30px, 7.5vw, 36px));
         align-items: center;
         gap: clamp(8px, 2.5vw, 12px);
-        flex-wrap: wrap;
         justify-content: center;
         padding: 10px;
         border-radius: var(--border-radius-lg);
@@ -138,10 +142,8 @@
       }
 
       .chip {
-        width: clamp(24px, 6vw, 28px);
-        height: clamp(24px, 6vw, 28px);
-        max-width: 40px !important;
-        max-height: 40px !important;
+        width: var(--chip-size);
+        height: var(--chip-size);
         border-radius: var(--border-radius-md);
         position: relative;
         cursor: pointer;
@@ -211,12 +213,10 @@
 
       @media (max-width: 480px) {
         .controls {
+          --chip-size: 22px;
+          --button-size: 44px;
+          grid-template-rows: 44px;
           gap: 6px;
-          flex-direction: row;
-        }
-        .chip {
-          width: 22px;
-          height: 22px;
         }
         .btn {
           padding: 4px 8px;
@@ -234,7 +234,6 @@
 
       @media (max-width: 768px) and (min-width: 481px) {
         .controls {
-          flex-wrap: nowrap;
           overflow-x: auto;
           scrollbar-width: none;
           -ms-overflow-style: none;
@@ -266,12 +265,11 @@
       }
 
       @media (any-hover: none) and (any-pointer: coarse) {
-        .btn,
-        .chip {
-          min-height: 44px;
+        .controls {
+          --chip-size: 44px;
         }
-        .chip {
-          min-width: 44px;
+        .btn {
+          min-height: 44px;
         }
       }
     </style>

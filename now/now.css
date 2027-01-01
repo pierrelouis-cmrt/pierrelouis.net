@@ -67,7 +67,7 @@
 
 .listening {
   display: flex;
-  max-width: 100%;
+  width: 100%;
   flex-direction: column;
   align-items: flex-start;
 }
@@ -80,7 +80,7 @@
 
 .listening__track {
   display: flex;
-  max-width: 100%;
+  width: 100%;
   align-items: center;
   gap: 7px;
   margin-top: var(--space-lg);
@@ -179,37 +179,43 @@
 .listening__details {
   display: flex;
   min-width: 0;
+  flex: 1;
   flex-direction: column;
   line-height: 20px;
-}
-
-.listening[data-listening-state="loading"] .listening__details {
-  width: 128px;
-  gap: 6px;
 }
 
 .listening__song,
 .listening__artist {
   display: block;
-}
-
-.listening__song {
+  height: 20px;
   overflow: hidden;
-  color: var(--color-ink);
-  font-size: var(--font-size-base);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
+.listening__song {
+  color: var(--color-ink);
+  font-size: var(--font-size-base);
+}
+
 .listening__artist {
+  display: flex;
+  gap: 0.3em;
   color: var(--color-subtle);
   font-size: var(--font-size-small);
-  line-height: var(--line-height-description);
+  font-variant-numeric: tabular-nums;
   letter-spacing: var(--tracking-description);
 }
 
-.listening[data-listening-state="loading"] :is(.listening__song, .listening__artist) {
+.listening__artist > span {
   overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.listening[data-listening-state="loading"] :is(.listening__song, .listening__artist)::before {
+  content: "";
+  display: block;
+  margin-top: 5px;
   height: 10px;
   border-radius: 2px;
   background: linear-gradient(
@@ -223,11 +229,11 @@
   animation: listening-skeleton-shimmer 1.4s ease-in-out infinite;
 }
 
-.listening[data-listening-state="loading"] .listening__song {
+.listening[data-listening-state="loading"] .listening__song::before {
   width: 116px;
 }
 
-.listening[data-listening-state="loading"] .listening__artist {
+.listening[data-listening-state="loading"] .listening__artist::before {
   width: 78px;
   height: 8px;
 }
@@ -316,7 +322,7 @@
 @media (prefers-reduced-motion: reduce) {
   .listening[data-listening-state="ready"] .listening__artwork,
   .listening[data-listening-state="loading"] .listening__artwork,
-  .listening[data-listening-state="loading"] :is(.listening__song, .listening__artist) {
+  .listening[data-listening-state="loading"] :is(.listening__song, .listening__artist)::before {
     animation: none;
   }
 }

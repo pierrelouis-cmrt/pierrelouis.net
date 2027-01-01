@@ -289,7 +289,6 @@
     button.setAttribute("aria-pressed", String(isActive));
 
     if (count) {
-      count.hidden = !isActive;
       count.textContent = counts.get(country) || 0;
     }
   };

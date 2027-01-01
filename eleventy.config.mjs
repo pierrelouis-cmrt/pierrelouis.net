@@ -217,6 +217,9 @@ export default async function configureEleventy(eleventyConfig) {
   );
 
   eleventyConfig.addFilter("archiveGroups", archiveGroups);
+  eleventyConfig.addFilter("postCount", (posts, type) =>
+    type === "all" ? posts.length : posts.filter((post) => post.data.type === type).length,
+  );
   eleventyConfig.addFilter("dateIso", postDateIso);
   eleventyConfig.addFilter("dateLong", (value, lang = "en") =>
     new Intl.DateTimeFormat(lang, {

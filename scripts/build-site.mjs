@@ -1,6 +1,7 @@
 import {
   cp,
   mkdir,
+  readFile,
   readdir,
   rename,
   rm,
@@ -202,6 +203,30 @@ if (!ASSEMBLE_ONLY) {
 }
 
 const copiedPaths = await assembleDist();
+// The embedded fonts are CSS imports. Preload them so they download alongside the
+// stylesheet that imports them instead of after it. Decoding takes a few more
+// milliseconds: requesting the faces before <body> keeps the browser from laying
+// out a first frame without them.
+const EMBEDDED_FONTS = [
+  ['/base.css"', "/assets/fonts/sora-latin.css", '1em "Sora Latin"'],
+  ['/post.css"', "/assets/fonts/libre-baskerville-latin.css", 'italic 1em "Libre Baskerville"'],
+];
+for (const file of await readdir(DIST_DIR, { recursive: true })) {
+  if (!file.endsWith(".html")) continue;
+  const page = path.join(DIST_DIR, file);
+  const html = await readFile(page, "utf8");
+  const fonts = EMBEDDED_FONTS.filter(([stylesheet]) => html.includes(stylesheet));
+  if (!fonts.length) continue;
+  const preloads = fonts.map(([, href]) => `<link rel="preload" href="${href}" as="style" />`);
+  const requests = fonts.map(([, , font]) => `document.fonts.load('${font}');`);
+  await writeFile(
+    page,
+    html
+      .replace("<head>", ["<head>", ...preloads].join("\n    "))
+      .replace("</head>", `  <script>${requests.join(" ")}</script>\n  </head>`),
+  );
+}
+
 const hashedAssets = await hashStaticAssets(DIST_DIR);
 
 if (WORKER) {

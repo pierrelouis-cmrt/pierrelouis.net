@@ -758,8 +758,8 @@ const renderCountryFilters = (collections) => {
                   data-country-filter="all"
                   aria-pressed="true"
                 >
-                  <span>${escapeHtml(PHOTOS_PAGE.allPhotosLabel)}</span>
-                  <span class="content-filter__count" data-filter-count>${totalCount}</span>
+                  <span class="content-filter__label" data-label="${escapeHtml(PHOTOS_PAGE.allPhotosLabel)}"><span>${escapeHtml(PHOTOS_PAGE.allPhotosLabel)}</span></span>
+                  <span class="content-filter__count" data-total="${totalCount}"><span data-filter-count>${totalCount}</span></span>
                 </button>`;
   const countryButtons = countries
     .map((country) => {
@@ -769,8 +769,8 @@ const renderCountryFilters = (collections) => {
                   data-country-filter="${escapeHtml(country)}"
                   aria-pressed="false"
                 >
-                  <span>${escapeHtml(country)}</span>
-                  <span class="content-filter__count" data-filter-count hidden>${countryCounts.get(country) || 0}</span>
+                  <span class="content-filter__label" data-label="${escapeHtml(country)}"><span>${escapeHtml(country)}</span></span>
+                  <span class="content-filter__count" data-total="${countryCounts.get(country) || 0}"><span data-filter-count>${countryCounts.get(country) || 0}</span></span>
                 </button>`;
     })
     .join("\n");

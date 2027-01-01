@@ -162,7 +162,7 @@
 }
 
 .lj-clock {
-  min-width: 7ch;
+  min-width: 8ch;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -208,11 +208,15 @@
 }
 
 .lj-button {
+  min-width: 5.25em;
+  justify-content: center;
   margin-inline: calc(var(--space-sm) * -0.5);
 }
 
-.lj-button[hidden] {
-  display: none;
+/* Finishing the time-lapse must not move its clock or Replay button. */
+.lj-closure .lj-button[hidden] {
+  display: inline-flex;
+  visibility: hidden;
 }
 
 .lj-chips {
@@ -292,6 +296,12 @@
 .lj-facts dd {
   margin: 0;
   color: var(--lj-ink);
+}
+
+/* The longest classification and closure explanation each wrap once. */
+.lj-facts dd:last-child,
+.lj-intervals__status {
+  min-height: 2lh;
 }
 
 .lj-intervals__status {
@@ -436,6 +446,10 @@
     gap: 0;
   }
 
+  .lj-meta__status {
+    min-height: 1lh;
+  }
+
   /* Presets and Pause share the first row; the measurement gets its own. */
   .lj-gap .lj-controls {
     grid-template-areas:
@@ -456,5 +470,19 @@
   .lj-key,
   .lj-key::after {
     transition: none;
+  }
+}
+
+@container (max-width: 320px) {
+  .lj-closure .lj-controls {
+    column-gap: var(--space-xs);
+  }
+
+  .lj-closure .lj-timebar {
+    min-width: 0;
+  }
+
+  .lj-facts dd:last-child {
+    min-height: 3lh;
   }
 }

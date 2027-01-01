@@ -1776,8 +1776,8 @@ const renderProjectsContent = ({ featured, filters, playground }) => {
                   data-project-filter="${escapeHtml(key)}"
                   aria-pressed="false"
                 >
-                  <span>${escapeHtml(label)}</span>
-                  <span class="content-filter__count" data-filter-count hidden>${filterCounts.get(key) || 0}</span>
+                  <span class="content-filter__label" data-label="${escapeHtml(label)}"><span>${escapeHtml(label)}</span></span>
+                  <span class="content-filter__count" data-total="${filterCounts.get(key) || 0}"><span data-filter-count>${filterCounts.get(key) || 0}</span></span>
                 </button>`;
     })
     .join("\n");
@@ -1836,8 +1836,8 @@ ${playground.map(renderPlaygroundSheet).join("\n\n")}`
                   data-project-filter="all"
                   aria-pressed="true"
                 >
-                  <span>${escapeHtml(PROJECTS_PAGE.allWorkLabel)}</span>
-                  <span class="content-filter__count" data-filter-count>${projectCount}</span>
+                  <span class="content-filter__label" data-label="${escapeHtml(PROJECTS_PAGE.allWorkLabel)}"><span>${escapeHtml(PROJECTS_PAGE.allWorkLabel)}</span></span>
+                  <span class="content-filter__count" data-total="${projectCount}"><span data-filter-count>${projectCount}</span></span>
                 </button>
 ${tagFilters}
               </div>
