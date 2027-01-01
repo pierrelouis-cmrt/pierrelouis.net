@@ -242,8 +242,10 @@ slugs/titles/orders, paths, file types, file existence, alt text, image
 placement, modifiers, and carousel rules. Unreferenced project images produce a
 warning without failing the build.
 
-Referenced images are optimized to WebP in `assets/projects/`; animated GIFs
-remain animated, while Featured-listing WebM files are copied through. The build
+Referenced images are optimized to WebP in `assets/projects/`, with 720 and
+1200 px copies (`name-720.webp`) for smaller screens. Body GIFs become looping
+MP4 videos (this needs FFmpeg); GIFs in listings and carousels become animated
+WebP. Featured-listing WebM files are copied through. The build
 also regenerates `projects/index.html`, standalone
 featured case studies, and their related-project links. Treat those as outputs:
 make content changes here, then rebuild.

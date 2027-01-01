@@ -134,7 +134,8 @@ processing will fail if a listed source file does not exist or is unreadable.
 
 Each source becomes:
 
-- a gallery thumbnail in `assets/photos/<album>/`, capped at 1040 px;
+- a gallery thumbnail in `assets/photos/<album>/`, capped at 1040 px, plus a 720 px
+  copy for screens that need fewer pixels;
 - a higher-quality, source-sized lightbox image in
   `assets/photos-full/<album>/`.
 

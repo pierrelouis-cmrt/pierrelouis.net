@@ -746,11 +746,14 @@ main {
   text-wrap: pretty;
 }
 
-/* Image skeletons. script.js marks images that are still loading; the
+/* Image skeletons. image-skeletons.js marks images that are still loading; the
    skeleton paints as the image's own background, so it always fills exactly
    the box reserved for the image. A thin specular line glints across it, then
-   the decoded image develops out of the same flat tone. */
-img[data-skeleton="loading"] {
+   the decoded image develops out of the same flat tone.
+   Browsers paint rows as they download, over that background. Moving the
+   pixels out of the box, which clips them, hides them until all are ready. */
+:is(img, video)[data-skeleton="loading"] {
+  object-position: -9999px 0 !important;
   background-color: var(--color-skeleton);
   background-image:
     linear-gradient(
@@ -773,7 +776,7 @@ img[data-skeleton="loading"] {
     cubic-bezier(0.45, 0, 0.2, 1) var(--skeleton-phase, 0ms) infinite;
 }
 
-img[data-skeleton="done"] {
+:is(img, video)[data-skeleton="done"] {
   animation: skeleton-develop var(--duration-image) var(--ease-out);
 }
 

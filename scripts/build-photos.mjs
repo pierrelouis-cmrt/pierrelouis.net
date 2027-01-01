@@ -5,6 +5,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { applySharedComponents } from "./shared-components.mjs";
 import { getImageDimensions } from "./lib/image-dimensions.mjs";
+import {
+  getResponsiveFilename,
+  readSrcset,
+  RESPONSIVE_STEPS,
+} from "./lib/responsive-images.mjs";
 import { parseYaml } from "./lib/yaml.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -19,6 +24,9 @@ const IMAGE_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif"]);
 // on standard high-density screens without downloading the original image.
 const THUMBNAIL_MAX_EDGE = 1040;
 const THUMBNAIL_WEBP_QUALITY = 82;
+// A smaller copy for tiles that need fewer pixels, such as the four-column grid
+// on a 2x laptop.
+const SMALL_THUMBNAIL_MAX_EDGE = RESPONSIVE_STEPS[0];
 // The lightbox is constrained by the viewport. A 2560px edge remains sharp on
 // high-density laptop displays and 4K screens without shipping camera-sized
 // pixels that cannot be displayed.
@@ -32,6 +40,13 @@ const ASSET_VARIANTS = {
     directory: ASSETS_DIR,
     options: {
       maxEdge: THUMBNAIL_MAX_EDGE,
+      quality: THUMBNAIL_WEBP_QUALITY,
+    },
+  },
+  thumbnailSmall: {
+    directory: ASSETS_DIR,
+    options: {
+      maxEdge: SMALL_THUMBNAIL_MAX_EDGE,
       quality: THUMBNAIL_WEBP_QUALITY,
     },
   },
@@ -381,27 +396,15 @@ const isGeneratedAssetCurrent = async (target, entry, sourceSignature, variantOp
   }
 };
 
-const generateThumbnail = (source, target) =>
+const generateImage = (source, target, { maxEdge, quality }) =>
   runImageMagick([
     source,
     "-auto-orient",
     "-resize",
-    `${THUMBNAIL_MAX_EDGE}x${THUMBNAIL_MAX_EDGE}>`,
+    `${maxEdge}x${maxEdge}>`,
     "-strip",
     "-quality",
-    String(THUMBNAIL_WEBP_QUALITY),
-    target,
-  ]);
-
-const generateFullImage = (source, target) =>
-  runImageMagick([
-    source,
-    "-auto-orient",
-    "-resize",
-    `${PHOTO_FULL_MAX_EDGE}x${PHOTO_FULL_MAX_EDGE}>`,
-    "-strip",
-    "-quality",
-    String(FULL_WEBP_QUALITY),
+    String(quality),
     target,
   ]);
 
@@ -429,11 +432,7 @@ const generateAssetVariant = async ({
     return;
   }
 
-  if (variantName === "thumbnail") {
-    await generateThumbnail(source, target);
-  } else {
-    await generateFullImage(source, target);
-  }
+  await generateImage(source, target, variant.options);
 
   cache[cacheKey] = {
     source: sourceSignature,
@@ -531,7 +530,8 @@ const runWithConcurrency = async (items, limit, worker) => {
 
 const generateCollectionAssets = async (collections) => {
   const cache = await readAssetCache();
-  const expectedFilesByCollection = new Map();
+  const expectedThumbnails = new Map();
+  const expectedFullImages = new Map();
   const expectedCacheKeys = new Set();
   const jobs = [];
   const stats = {
@@ -547,7 +547,8 @@ const generateCollectionAssets = async (collections) => {
       mkdir(thumbnailDir, { recursive: true }),
       mkdir(fullDir, { recursive: true }),
     ]);
-    expectedFilesByCollection.set(collection.id, new Set());
+    expectedThumbnails.set(collection.id, new Set());
+    expectedFullImages.set(collection.id, new Set());
 
     for (const photo of collection.photos) {
       const source = path.join(collection.sourceDir, photo.file);
@@ -555,13 +556,30 @@ const generateCollectionAssets = async (collections) => {
       const thumbnail = path.join(thumbnailDir, filename);
       const full = path.join(fullDir, filename);
 
-      expectedFilesByCollection.get(collection.id).add(filename);
+      const thumbnailSmall = getResponsiveFilename(
+        thumbnail,
+        SMALL_THUMBNAIL_MAX_EDGE,
+      );
+
+      expectedThumbnails
+        .get(collection.id)
+        .add(filename)
+        .add(path.basename(thumbnailSmall));
+      expectedFullImages.get(collection.id).add(filename);
 
       for (const variantName of Object.keys(ASSET_VARIANTS)) {
         expectedCacheKeys.add(getAssetCacheKey(variantName, collection.id, filename));
       }
 
-      jobs.push({ collection, filename, full, photo, source, thumbnail });
+      jobs.push({
+        collection,
+        filename,
+        full,
+        photo,
+        source,
+        thumbnail,
+        thumbnailSmall,
+      });
 
       photo.src = `../assets/photos/${collection.id}/${filename}`;
       photo.fullSrc = `../assets/photos-full/${collection.id}/${filename}`;
@@ -592,13 +610,24 @@ const generateCollectionAssets = async (collections) => {
       source: job.source,
       sourceSignature,
       stats,
+      target: job.thumbnailSmall,
+      variantName: "thumbnailSmall",
+    });
+    job.photo.srcset = await readSrcset(job.thumbnail, job.photo.src);
+    await generateAssetVariant({
+      cache,
+      collection: job.collection,
+      filename: job.filename,
+      source: job.source,
+      sourceSignature,
+      stats,
       target: job.full,
       variantName: "full",
     });
   });
 
-  stats.removed += await removeStaleGeneratedAssets(ASSETS_DIR, expectedFilesByCollection);
-  stats.removed += await removeStaleGeneratedAssets(FULL_ASSETS_DIR, expectedFilesByCollection);
+  stats.removed += await removeStaleGeneratedAssets(ASSETS_DIR, expectedThumbnails);
+  stats.removed += await removeStaleGeneratedAssets(FULL_ASSETS_DIR, expectedFullImages);
   stats.removed += pruneAssetCache(cache, expectedCacheKeys);
 
   await writeAssetCache(cache);
@@ -654,6 +683,19 @@ const normalizeSearchValue = (items) => {
     .toLowerCase();
 };
 
+// The rendered width of a photo, per the grid in photos.css. Tiles are square, so
+// a portrait photo is narrower than its tile.
+const getPhotoSizes = ({ width, height }) => {
+  const ratio = Number(Math.min(1, width / height).toFixed(4));
+
+  return [
+    `(max-width: 460px) calc((100vw - 40px) * ${ratio})`,
+    `(max-width: 760px) calc((100vw - 64px) / 2 * ${ratio})`,
+    `(max-width: 1100px) calc((100vw - 60px) / 2 * ${ratio})`,
+    `min(${Math.ceil(520 * ratio)}px, calc((100vw - 80px) / 4 * ${ratio}))`,
+  ].join(", ");
+};
+
 const renderPhotoFigure = (photo, index, collection) => {
   const searchText = normalizeSearchValue([
     getYearSearchTerms(collection),
@@ -700,6 +742,8 @@ const renderPhotoFigure = (photo, index, collection) => {
                   <img
                     class="photo-card__image"
                     data-deferred-src="${escapeHtml(photo.src)}"
+                    data-deferred-srcset="${escapeHtml(photo.srcset)}"
+                    sizes="${getPhotoSizes(photo)}"
                     width="${photo.width}"
                     height="${photo.height}"
                     style="--media-ratio: ${Number((photo.width / photo.height).toFixed(4))}"
@@ -833,6 +877,7 @@ const renderPage = (collections) => {
     <link rel="manifest" href="/favicon/site.webmanifest" />
     <link rel="stylesheet" href="../base.css" />
     <link rel="stylesheet" href="./photos.css" />
+    <script src="../image-skeletons.js"></script>
     <script src="../script.js" defer></script>
     <script src="./photos.js" defer></script>
     <script src="../footer.js" defer></script>

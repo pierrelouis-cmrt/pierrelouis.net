@@ -14,6 +14,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { marked, Renderer } from "marked";
 import { getImageDimensions } from "./lib/image-dimensions.mjs";
+import {
+  getResponsiveFilename,
+  getResponsiveSteps,
+  readSrcset,
+} from "./lib/responsive-images.mjs";
 import { parseYaml } from "./lib/yaml.mjs";
 import { renderSiteFooter, renderSiteHeader } from "./shared-components.mjs";
 
@@ -35,6 +40,7 @@ const PROJECT_CAROUSEL_MAX_VIEWPORT_HEIGHT = 80;
 const ASSET_CACHE_VERSION = 1;
 const STILL_WEBP_QUALITY = 84;
 const ANIMATED_WEBP_QUALITY = 80;
+const ANIMATION_VIDEO_CRF = 20;
 const PROJECTS_PAGE = {
   browserTitle: "Projects - Pierre-Louis",
   title: "Projects — Pierre-Louis",
@@ -320,6 +326,7 @@ const loadProjectImage = async ({
   alt,
   altField,
   allowedExtensions = IMAGE_EXTENSIONS,
+  animationAsVideo = false,
   field,
   file: rawFile,
   fileField,
@@ -338,7 +345,12 @@ const loadProjectImage = async ({
   );
   const sourcePath = path.join(projectDirectory, ...file.split("/"));
   const extension = path.extname(file).toLowerCase();
-  const mediaType = extension === ".webm" ? "video" : "image";
+  const mediaType =
+    extension === ".webm"
+      ? "video"
+      : extension === ".gif" && animationAsVideo
+        ? "animation"
+        : "image";
 
   try {
     const fileStat = await stat(sourcePath);
@@ -365,7 +377,8 @@ const loadProjectImage = async ({
     outputFile:
       mediaType === "video"
         ? `${projectKey}/${file}`
-        : `${projectKey}/${file.slice(0, -path.posix.extname(file).length)}.webp`,
+        : `${projectKey}/${file.slice(0, -path.posix.extname(file).length)}` +
+          (mediaType === "animation" ? ".mp4" : ".webp"),
     projectDirectory,
     resizeMode,
     renderBoxes,
@@ -500,6 +513,7 @@ const loadMarkdownContent = async ({
         const image = await loadProjectImage({
           allowedDirectory: "media",
           alt: standalone.image.text,
+          animationAsVideo: standalone.layout !== "carousel",
           field: `Markdown image "${standalone.image.href}"`,
           file: standalone.image.href,
           projectDirectory,
@@ -1026,6 +1040,71 @@ const runImageMagick = (args) =>
     });
   });
 
+const runCommand = (command, args) =>
+  new Promise((resolve, reject) => {
+    const child = spawn(command, args, {
+      stdio: ["ignore", "pipe", "inherit"],
+    });
+    let output = "";
+
+    child.stdout.on("data", (chunk) => {
+      output += chunk;
+    });
+    child.on("error", (error) => {
+      reject(
+        error.code === "ENOENT"
+          ? new Error(
+              `\`${command}\` is required to convert animated GIFs. Install ImageMagick and FFmpeg and try again.`,
+            )
+          : error,
+      );
+    });
+    child.on("close", (code) => {
+      if (code === 0) {
+        resolve(output);
+      } else {
+        reject(new Error(`${command} failed with exit code ${code}`));
+      }
+    });
+  });
+
+// Browsers hold GIF frames marked 10ms or less for 100ms. Stretch the video to
+// the loop length visitors actually saw; its frames are then evenly paced.
+const getGifSlowdown = async (sourcePath) => {
+  const delays = (
+    await runCommand("magick", ["identify", "-format", "%T\n", sourcePath])
+  )
+    .trim()
+    .split("\n")
+    .map(Number);
+  const sum = (values) => values.reduce((total, value) => total + value, 0);
+
+  return sum(delays) > 0
+    ? sum(delays.map((delay) => (delay <= 1 ? 10 : delay))) / sum(delays)
+    : 1;
+};
+
+const generateAnimationVideo = async (sourcePath, outputPath, options) => {
+  const slowdown = await getGifSlowdown(sourcePath);
+
+  await runCommand("ffmpeg", [
+    "-v", "error",
+    "-y",
+    "-i", sourcePath,
+    "-an",
+    "-vf",
+    `setpts=${slowdown.toFixed(4)}*PTS,` +
+      `scale=${options.width}:${options.height}:flags=lanczos,format=yuv420p`,
+    "-fps_mode", "vfr",
+    "-c:v", "libx264",
+    "-preset", "veryslow",
+    "-tune", "animation",
+    "-crf", String(options.crf),
+    "-movflags", "+faststart",
+    outputPath,
+  ]);
+};
+
 const readAssetCache = async () => {
   try {
     const cache = JSON.parse(await readFile(ASSET_CACHE_FILE, "utf8"));
@@ -1095,6 +1174,17 @@ const getAssetOptions = (job, sourceDimensions) => {
     return { passthrough: true };
   }
 
+  if (job.mediaType === "animation") {
+    // H.264 needs even dimensions.
+    const width = Math.floor(getResizeWidth(job, sourceDimensions) / 2) * 2;
+    const height =
+      Math.round(
+        (width * sourceDimensions.height) / sourceDimensions.width / 2,
+      ) * 2;
+
+    return { crf: ANIMATION_VIDEO_CRF, height, video: "h264", width };
+  }
+
   const animated = path.extname(job.sourcePath).toLowerCase() === ".gif";
 
   return {
@@ -1132,6 +1222,11 @@ const generateProjectImage = async (job, outputPath, options) => {
 
   if (options.passthrough) {
     await copyFile(job.sourcePath, outputPath);
+    return;
+  }
+
+  if (options.video) {
+    await generateAnimationVideo(job.sourcePath, outputPath, options);
     return;
   }
 
@@ -1258,16 +1353,10 @@ const generateProjectAssets = async (projects) => {
 
   await mkdir(ASSETS_DIR, { recursive: true });
 
-  for (const [cacheKey, job] of jobs) {
-    const outputPath = path.join(ASSETS_DIR, ...job.outputFile.split("/"));
-    const source = await getSourceSignature(job.sourcePath);
-    const sourceDimensions =
-      job.mediaType === "video"
-        ? null
-        : await getImageDimensions(job.sourcePath);
-    const options = getAssetOptions(job, sourceDimensions);
+  const generateOutput = async (job, outputFile, source, options) => {
+    const outputPath = path.join(ASSETS_DIR, ...outputFile.split("/"));
 
-    if (await outputIsCurrent(outputPath, cache[cacheKey], source, options)) {
+    if (await outputIsCurrent(outputPath, cache[outputFile], source, options)) {
       stats.skipped += 1;
     } else {
       const outputExtension = path.extname(outputPath);
@@ -1286,18 +1375,67 @@ const generateProjectAssets = async (projects) => {
       stats.generated += 1;
     }
 
-    if (job.mediaType === "image") {
-      const dimensions = await getImageDimensions(outputPath);
+    cache[outputFile] = {
+      source,
+      options,
+      output: `assets/projects/${outputFile}`,
+    };
+    return outputPath;
+  };
+
+  for (const job of jobs.values()) {
+    const source = await getSourceSignature(job.sourcePath);
+    const sourceDimensions =
+      job.mediaType === "video"
+        ? null
+        : await getImageDimensions(job.sourcePath);
+    const options = getAssetOptions(job, sourceDimensions);
+    const outputPath = await generateOutput(
+      job,
+      job.outputFile,
+      source,
+      options,
+    );
+
+    if (job.mediaType === "animation") {
+      const { height, width } = options;
+
       for (const reference of job.references) {
-        Object.assign(reference, dimensions);
+        Object.assign(reference, { height, width });
       }
     }
 
-    cache[cacheKey] = {
-      source,
-      options,
-      output: `assets/projects/${job.outputFile}`,
-    };
+    if (job.mediaType !== "image") {
+      continue;
+    }
+
+    const dimensions = await getImageDimensions(outputPath);
+
+    if (!options.animated) {
+      for (const step of getResponsiveSteps(dimensions.width)) {
+        const stepFile = getResponsiveFilename(job.outputFile, step);
+
+        if (jobs.has(stepFile)) {
+          throw new Error(
+            `assets/projects/${stepFile} is reserved for a smaller copy of "${job.file}". Rename one of the source files.`,
+          );
+        }
+
+        expectedFiles.add(stepFile);
+        await generateOutput(job, stepFile, source, {
+          ...options,
+          resizeWidth: step,
+        });
+      }
+    }
+
+    const srcset = options.animated
+      ? ""
+      : await readSrcset(outputPath, PUBLIC_PROJECT_ASSET_ROOT + job.outputFile);
+
+    for (const reference of job.references) {
+      Object.assign(reference, dimensions, { srcset });
+    }
   }
 
   stats.removed = await removeStaleAssets(ASSETS_DIR, expectedFiles);
@@ -1310,6 +1448,78 @@ const generateProjectAssets = async (projects) => {
 
   await writeAssetCache(cache);
   return stats;
+};
+
+// `sizes` has to describe the width an image is drawn at, which exceeds its box
+// when "cover" crops the sides. Each box below mirrors projects.css, base.css or
+// case-study.css; `boxRatio` is given only for boxes that crop.
+const coverScale = (image, boxRatio) =>
+  Number(Math.max(1, image.width / image.height / boxRatio).toFixed(4));
+
+const scaled = (width, scale) =>
+  scale === 1 ? `calc(${width})` : `calc((${width}) * ${scale})`;
+
+const getSrcsetAttributes = (image, sizes, { deferred = false } = {}) =>
+  image.srcset
+    ? ` ${deferred ? "data-deferred-srcset" : "srcset"}="${escapeHtml(image.srcset)}" sizes="${sizes}"`
+    : "";
+
+const getListingMobileSize = (image) =>
+  scaled("100vw - 88px", coverScale(image, 4 / 5));
+
+const getListingSizes = (image) => {
+  const scale = coverScale(image, image.wide ? 8 / 5 : 4 / 5);
+
+  return [
+    `(max-width: 760px) ${getListingMobileSize(image)}`,
+    `(max-width: 1100px) ${scaled(image.wide ? "100vw - 50px" : "(100vw - 60px) / 2", scale)}`,
+    scaled(image.wide ? "(100vw - 60px) / 2" : "(100vw - 80px) / 4", scale),
+  ].join(", ");
+};
+
+const getCardSizes = (scale = 1) =>
+  [
+    `(max-width: 760px) ${scaled("100vw - 40px", scale)}`,
+    `(max-width: 1100px) ${scaled("(100vw - 60px) / 2", scale)}`,
+    scaled("(100vw - 80px) / 4", scale),
+  ].join(", ");
+
+const getCarouselSizes = (image) => {
+  const heightCap = `calc(${PROJECT_CAROUSEL_MAX_VIEWPORT_HEIGHT}vh * ${Number((image.width / image.height).toFixed(4))})`;
+
+  return [
+    `(max-width: 760px) min(calc(100vw - 80px), ${heightCap})`,
+    `min(max(641px, 67.3vw), 865px, ${heightCap})`,
+  ].join(", ");
+};
+
+const getContentSizes = (block, { sheet }) => {
+  const { image } = block;
+  const ratio = image.width / image.height;
+
+  if (image.wide) {
+    return scaled("100vw - 40px", coverScale(image, 16 / 9));
+  }
+
+  if (image.contained) {
+    return `min(70vw, 1000px, ${Math.ceil(700 * ratio)}px)`;
+  }
+
+  if (block.layout === "stacked") {
+    return "calc(100vw - 40px)";
+  }
+
+  if (block.isolated) {
+    // Sheets show these whole; case studies crop them to 4:5.
+    const scale = sheet || image.natural ? 1 : coverScale(image, 4 / 5);
+
+    return [
+      `(max-width: 760px) ${scaled("min(520px, 100vw - 40px)", scale)}`,
+      scaled("min(700px, (100vw - 60px) / 2)", scale),
+    ].join(", ");
+  }
+
+  return "(max-width: 760px) calc(100vw - 40px), calc((100vw - 60px) / 2)";
 };
 
 const renderFeaturedMedia = (media, { priority = false } = {}) => {
@@ -1337,9 +1547,13 @@ const renderFeaturedMedia = (media, { priority = false } = {}) => {
     .filter(Boolean)
     .join(" ");
   const assetUrl = escapeHtml(PUBLIC_PROJECT_ASSET_ROOT + media.outputFile);
-  const assetSource = priority
-    ? `src="${assetUrl}"`
-    : `data-deferred-src="${assetUrl}"`;
+  const assetSource =
+    (priority ? `src="${assetUrl}"` : `data-deferred-src="${assetUrl}"`) +
+    (media.mediaType === "image"
+      ? getSrcsetAttributes(media, getListingSizes(media), {
+          deferred: !priority,
+        })
+      : "");
 
   if (media.mediaType === "video") {
     // Press to play: the first frame shows as a still until the visitor
@@ -1388,9 +1602,11 @@ const renderFeaturedMedia = (media, { priority = false } = {}) => {
     ? escapeHtml(PUBLIC_PROJECT_ASSET_ROOT + mobileImage.outputFile)
     : null;
   const mobileSource = mobileImage
-    ? priority
-      ? `srcset="${mobileAssetUrl}"`
-      : `data-deferred-srcset="${mobileAssetUrl}"`
+    ? getSrcsetAttributes(
+        { srcset: mobileImage.srcset || encodeURI(PUBLIC_PROJECT_ASSET_ROOT + mobileImage.outputFile) },
+        getListingMobileSize(mobileImage),
+        { deferred: !priority },
+      ).trim()
     : null;
   const imageMarkup = `                    <img
                       class="${assetClasses}"
@@ -1548,7 +1764,7 @@ const renderPlaygroundProject = (project) => {
                 <span class="playground-card__media">
                   <img
                     class="playground-card__image media-card__image"
-                    src="${escapeHtml(PUBLIC_PROJECT_ASSET_ROOT + preview.outputFile)}"
+                    src="${escapeHtml(PUBLIC_PROJECT_ASSET_ROOT + preview.outputFile)}"${getSrcsetAttributes(preview, getCardSizes())}
                     width="${preview.width}"
                     height="${preview.height}"
                     alt="${escapeHtml(preview.alt)}"
@@ -1566,7 +1782,10 @@ const renderPlaygroundProject = (project) => {
             </li>`;
 };
 
-const renderProjectContent = (project, { priorityFirstImage = false } = {}) => {
+const renderProjectContent = (
+  project,
+  { priorityFirstImage = false, sheet = false } = {},
+) => {
   let imageIndex = 0;
 
   return project.contentBlocks
@@ -1621,7 +1840,7 @@ ${block.images
                           >
                             <img
                               class="project-carousel__image"
-                              src="${escapeHtml(PUBLIC_PROJECT_ASSET_ROOT + image.outputFile)}"
+                              src="${escapeHtml(PUBLIC_PROJECT_ASSET_ROOT + image.outputFile)}"${getSrcsetAttributes(image, getCarouselSizes(image))}
                               width="${image.width}"
                               height="${image.height}"
                               draggable="false"
@@ -1667,12 +1886,43 @@ ${block.images
         ? ' fetchpriority="high"'
         : ' loading="lazy" decoding="async"';
 
+      if (block.image.mediaType === "animation") {
+        const videoUrl = escapeHtml(
+          PUBLIC_PROJECT_ASSET_ROOT + block.image.outputFile,
+        );
+        const videoAttributes = `width="${block.image.width}"
+                    height="${block.image.height}"
+                    style="--media-ratio: ${Number((block.image.width / block.image.height).toFixed(4))}"
+                    aria-label="${escapeHtml(block.image.alt)}"
+                    autoplay
+                    loop
+                    muted
+                    playsinline`;
+
+        return `                <figure
+                  class="${classes}"
+                >
+                  <video
+                    class="project-content__image"
+                    data-deferred-src="${videoUrl}"
+                    ${videoAttributes}
+                  ></video>
+                  <noscript>
+                    <video
+                      class="project-content__image"
+                      src="${videoUrl}"
+                      ${videoAttributes}
+                    ></video>
+                  </noscript>
+                </figure>`;
+      }
+
       return `                <figure
                   class="${classes}"
                 >
                   <img
                     class="project-content__image"
-                    src="${escapeHtml(PUBLIC_PROJECT_ASSET_ROOT + block.image.outputFile)}"
+                    src="${escapeHtml(PUBLIC_PROJECT_ASSET_ROOT + block.image.outputFile)}"${getSrcsetAttributes(block.image, getContentSizes(block, { sheet }))}
                     width="${block.image.width}"
                     height="${block.image.height}"
                     style="--media-ratio: ${Number((block.image.width / block.image.height).toFixed(4))}"
@@ -1752,7 +2002,7 @@ const renderPlaygroundSheet = (project) => {
                 class="project-content playground-sheet__body"
                 aria-label="${escapeHtml(project.title)} project content"
               >
-${renderProjectContent(project, {})}${renderProjectInteractive(project)}
+${renderProjectContent(project, { sheet: true })}${renderProjectInteractive(project)}
               </div>
             </div>
           </div>
@@ -1880,7 +2130,7 @@ const renderRelatedProject = (project) => {
                   <span class="case-study-related__media">
                     <img
                       class="case-study-related__image media-card__image"
-                      src="${escapeHtml(PUBLIC_PROJECT_ASSET_ROOT + preview.outputFile)}"
+                      src="${escapeHtml(PUBLIC_PROJECT_ASSET_ROOT + preview.outputFile)}"${getSrcsetAttributes(preview, getCardSizes(coverScale(preview, 4 / 5)))}
                       width="${preview.width}"
                       height="${preview.height}"
                       alt="${escapeHtml(preview.alt)}"
@@ -1985,6 +2235,7 @@ const renderCaseStudyPage = (project, peers) => {
     <link rel="stylesheet" href="../../base.css" />
     <link rel="stylesheet" href="../projects.css" />
     <link rel="stylesheet" href="../case-study.css" />
+    <script src="../../image-skeletons.js"></script>
     <script src="../../script.js" defer></script>
     <script src="../projects.js" defer></script>
     <script src="../case-study.js" defer></script>

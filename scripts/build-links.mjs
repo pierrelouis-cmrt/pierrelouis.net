@@ -2,6 +2,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { getImageDimensions } from "./lib/image-dimensions.mjs";
+import { readSrcset } from "./lib/responsive-images.mjs";
 import { parseYaml } from "./lib/yaml.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -73,16 +74,22 @@ const getFeaturedProjectImages = async () => {
       }
 
       const outputFile = getProjectOutputFile(entry.name, selectedFile);
-      const dimensions = await getImageDimensions(
-        path.join(ROOT, "assets", "projects", ...outputFile.split("/")),
+      const assetPath = path.join(
+        ROOT,
+        "assets",
+        "projects",
+        ...outputFile.split("/"),
       );
+      const src = `/assets/projects/${outputFile}`;
+      const dimensions = await getImageDimensions(assetPath);
 
       images.push({
         alt: rawImage.alt,
         ...dimensions,
         href: `../projects/${entry.name}/`,
         source: "project",
-        src: `/assets/projects/${outputFile}`,
+        src,
+        srcset: await readSrcset(assetPath, src),
       });
     }
 
@@ -114,6 +121,7 @@ const getFavoritePhotos = async () => {
         href: `../photos/?album=${encodeURIComponent(photo.collectionId)}`,
         source: "photo",
         src: photo.src,
+        srcset: await readSrcset(path.join(ROOT, assetPath), photo.src),
       };
     }),
   );
@@ -143,7 +151,15 @@ const deduplicateCarouselImages = (images) => [
   ...new Map(images.map((image) => [image.src, image])).values(),
 ];
 
+// Tiles are 225px tall 4:5 crops (see links.css); a wider image is scaled to
+// fill the height.
+const getTileSize = ({ width, height }) =>
+  `${Math.ceil(225 * Math.max(0.8, width / height))}px`;
+
 const renderImage = (image, index) => {
+  const srcset = image.srcset
+    ? `\n                  srcset="${escapeHtml(image.srcset)}"\n                  sizes="${getTileSize(image)}"`
+    : "";
   const priority = index === 0 ? '\n                  fetchpriority="high"' : '\n                  loading="lazy"';
   const dimensions =
     image.width && image.height
@@ -157,7 +173,7 @@ const renderImage = (image, index) => {
                 aria-label="Open ${escapeHtml(image.alt)}"
               >
                 <img
-                  src="${escapeHtml(image.src)}"${dimensions}
+                  src="${escapeHtml(image.src)}"${srcset}${dimensions}
                   alt=""${priority}
                   decoding="async"
                 />

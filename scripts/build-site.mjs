@@ -38,6 +38,7 @@ const PUBLIC_ROOT_FILES = [
   "base.css",
   "footer.js",
   "home.css",
+  "image-skeletons.js",
   "index.html",
   "robots.txt",
   "script.js",

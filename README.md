@@ -8,9 +8,9 @@ Personal site: static HTML, CSS, and vanilla JavaScript, with a small Node.js bu
 
 ## Stack
 
-- **Pages:** one HTML document per route (`about/index.html`, …), shared `base.css` / `script.js` / `footer.js`, page-level CSS and JS
+- **Pages:** one HTML document per route (`about/index.html`, …), shared `base.css` / `script.js` / `image-skeletons.js` / `footer.js`, page-level CSS and JS
 - **Build:** Node.js ES modules, Eleventy + markdown-it (posts), KaTeX, Highlight.js
-- **Images:** ImageMagick → WebP
+- **Images:** ImageMagick → WebP, with smaller copies for `srcset`; FFmpeg → MP4 for animated GIFs
 - **Server:** Cloudflare Workers Static Assets and JavaScript proxies for weather and ListenBrainz
 
 ## Development
@@ -39,7 +39,7 @@ npm run dev      # build, serve on :8000 (PORT to override), watch, live reload
 
 1. **Lists:** sync Obsidian `Portfolio/Lists`, compile sheets from `lists/sheets/`
 2. **Projects:** `content/projects/` → resized WebP in `assets/projects/` + project listing
-3. **Photos:** `content/photos/` → thumbnails (1040 px) in `assets/photos/`, full-size (2560 px) in `assets/photos-full/`
+3. **Photos:** `content/photos/` → thumbnails (1040 and 720 px) in `assets/photos/`, full-size (2560 px) in `assets/photos-full/`
 4. **Links:** build the Links carousel
 5. **Posts:** import Obsidian posts into `content/posts/`, compile with Eleventy
 6. **Shared components:** write header and footer into every page
