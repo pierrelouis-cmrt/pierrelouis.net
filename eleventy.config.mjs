@@ -114,6 +114,9 @@ export default async function configureEleventy(eleventyConfig) {
   });
 
   eleventyConfig.setLibrary("md", markdown);
+  // The dev server rebuilds in one long-lived process, where Eleventy would
+  // otherwise keep serving the first version it read of each source file.
+  eleventyConfig.setUseTemplateCache(false);
   eleventyConfig.ignores.add("content/posts/README.md");
   eleventyConfig.ignores.add("content/posts/EXAMPLE_POST.md");
   eleventyConfig.addPassthroughCopy({
